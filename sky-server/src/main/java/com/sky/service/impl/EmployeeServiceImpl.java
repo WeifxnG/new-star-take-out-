@@ -78,11 +78,12 @@ public class EmployeeServiceImpl implements EmployeeService {
         //2.设置账号状态  enable=1 disable=0
         employee.setStatus(StatusConstant.ENABLE);
         //3.设置创建时间、更新时间
-        employee.setCreateTime(LocalDateTime.now());
-        employee.setUpdateTime(LocalDateTime.now());
+//aop自动填充
+     //employee.setCreateTime(LocalDateTime.now());
+     //employee.setUpdateTime(LocalDateTime.now());
         //4.设置创建人、更新人
-        employee.setCreateUser(BaseContext.getCurrentId());
-        employee.setUpdateUser(BaseContext.getCurrentId());
+     //employee.setCreateUser(BaseContext.getCurrentId());
+     //employee.setUpdateUser(BaseContext.getCurrentId());
         employeeMapper.insert(employee);
     }
 
@@ -103,7 +104,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         Employee employee = new Employee();
         employee.setStatus(status);
         employee.setId(id);
-        employee.setUpdateTime(LocalDateTime.now());
+        //employee.setUpdateTime(LocalDateTime.now());
         employeeMapper.update(employee);
 
     }
@@ -120,8 +121,8 @@ public class EmployeeServiceImpl implements EmployeeService {
         //对象属性拷贝——将DTO中的属性拷贝到employee中
         Employee employee = new Employee();
         BeanUtils.copyProperties(employeeDTO, employee);
-        employee.setUpdateTime(LocalDateTime.now());
-        employee.setUpdateUser(BaseContext.getCurrentId());
+      //employee.setUpdateTime(LocalDateTime.now());
+      //employee.setUpdateUser(BaseContext.getCurrentId());
         employeeMapper.update(employee);
     }
 }
