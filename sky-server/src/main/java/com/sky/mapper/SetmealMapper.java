@@ -61,6 +61,14 @@ public interface SetmealMapper {
      */
     void update(Setmeal setmeal);
 
+
+    /**
+     * 动态条件查询套餐
+     * @param setmeal
+     * @return
+     */
+    List<Setmeal> list(Setmeal setmeal);
+
     /**
      * 根据套餐id查询菜品选项
      * @param setmealId
