@@ -22,3 +22,6 @@ public class RedisConfiguration {
         return redisTemplate;
     }
 }
+
+
+//此处报类型转换异常的错误 记得去重新设置redis配置，对值的序列化使用GenericJackson2JsonRedisSerializer()
