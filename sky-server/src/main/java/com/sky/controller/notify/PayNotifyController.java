@@ -54,6 +54,8 @@ public class PayNotifyController {
         //业务处理，修改订单状态、来单提醒
         orderService.paySuccess(outTradeNo);
 
+
+
         //给微信响应
         responseToWeixin(response);
     }
