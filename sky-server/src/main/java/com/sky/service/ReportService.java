@@ -5,13 +5,13 @@ import com.sky.vo.SalesTop10ReportVO;
 import com.sky.vo.TurnoverReportVO;
 import com.sky.vo.UserReportVO;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.time.LocalDate;
 
 public interface ReportService {
 
     /**
-     * 统计指定时间区间内的营业额数据
+     * 缁熻鎸囧畾鏃堕棿鍖洪棿鍐呯殑钀ヤ笟棰濇暟鎹?
      * @param begin
      * @param end
      * @return
@@ -19,7 +19,7 @@ public interface ReportService {
     TurnoverReportVO getTurnoverStatistics(LocalDate begin, LocalDate end);
 
     /**
-     * 用户统计
+     * 鐢ㄦ埛缁熻
      * @param begin
      * @param end
      * @return
@@ -27,7 +27,7 @@ public interface ReportService {
     UserReportVO getUserStatistics(LocalDate begin, LocalDate end);
 
     /**
-     * 订单统计
+     * 璁㈠崟缁熻
      * @param begin
      * @param end
      * @return
@@ -35,7 +35,7 @@ public interface ReportService {
     OrderReportVO getOrderStatistics(LocalDate begin, LocalDate end);
 
     /**
-     * 查询销量排名top10
+     * 鏌ヨ閿€閲忔帓鍚峵op10
      * @param begin
      * @param end
      * @return
@@ -43,8 +43,9 @@ public interface ReportService {
     SalesTop10ReportVO getSalesTop10(LocalDate begin, LocalDate end);
 
     /**
-     * 导出运营数据报表
+     * 瀵煎嚭杩愯惀鏁版嵁鎶ヨ〃
      * @param response
      */
     void exportBusinessData(HttpServletResponse response);
 }
+

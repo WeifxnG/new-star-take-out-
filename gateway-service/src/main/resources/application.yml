@@ -1,0 +1,68 @@
+# Stage 2 bootstrap: keep only minimal local config and load runtime config from Nacos.
+server:
+  # Fallback port when Nacos dataId is not loaded yet.
+  port: 88
+
+spring:
+  main:
+    # Gateway must run in reactive mode even when MVC classes are present transitively.
+    web-application-type: reactive
+  application:
+    name: gateway-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  config:
+    import:
+      # Load service config from Nacos using the standard dataId pattern.
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.yaml?group=${NACOS_GROUP:SKY_GROUP}
+  cloud:
+    gateway:
+      # Stage 3 bare routing: only route forwarding, no auth enforcement here.
+      routes:
+        - id: user-service-route
+          uri: lb://user-service
+          predicates:
+            - Path=/api/user/**
+          filters:
+            # Keep downstream path as /user/** after exposing /api prefix at gateway.
+            - StripPrefix=1
+        - id: product-service-route
+          uri: lb://product-service
+          predicates:
+            - Path=/api/product/**
+          filters:
+            # Keep downstream path as /product/** after exposing /api prefix at gateway.
+            - StripPrefix=1
+        - id: order-service-route
+          uri: lb://order-service
+          predicates:
+            - Path=/api/order/**
+          filters:
+            # Keep downstream path as /order/** after exposing /api prefix at gateway.
+            - StripPrefix=1
+    nacos:
+      # Shared Nacos endpoint/auth config.
+      server-addr: ${NACOS_ADDR:192.168.100.128:8848}
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD:nacos}
+      discovery:
+        group: ${NACOS_GROUP:SKY_GROUP}
+        namespace: ${NACOS_NAMESPACE:public}
+      config:
+        group: ${NACOS_GROUP:SKY_GROUP}
+        namespace: ${NACOS_NAMESPACE:public}
+        file-extension: yaml
+        import-check:
+          enabled: false
+
+management:
+  endpoints:
+    web:
+      # Expose health/info for stage 3 observability.
+      exposure:
+        include: health,info
+
+security:
+  jwt:
+    # Shared JWT signing secret for stage 5 gateway validation.
+    secret: ${SECURITY_JWT_SECRET:sky-take-out-jwt-secret-key-change-me-2026}

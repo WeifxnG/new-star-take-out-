@@ -11,14 +11,14 @@ import org.apache.http.entity.ContentType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.BufferedReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 
 /**
- * 支付回调相关接口
+ * 鏀粯鍥炶皟鐩稿叧鎺ュ彛
  */
 @RestController
 @RequestMapping("/notify")
@@ -30,38 +30,38 @@ public class PayNotifyController {
     private WeChatProperties weChatProperties;
 
     /**
-     * 支付成功回调
+     * 鏀粯鎴愬姛鍥炶皟
      *
      * @param request
      */
     @RequestMapping("/paySuccess")
     public void paySuccessNotify(HttpServletRequest request, HttpServletResponse response) throws Exception {
-        //读取数据
+        //璇诲彇鏁版嵁
         String body = readData(request);
-        log.info("支付成功回调：{}", body);
+        log.info("鏀粯鎴愬姛鍥炶皟锛歿}", body);
 
-        //数据解密
+        //鏁版嵁瑙ｅ瘑
         String plainText = decryptData(body);
-        log.info("解密后的文本：{}", plainText);
+        log.info("瑙ｅ瘑鍚庣殑鏂囨湰锛歿}", plainText);
 
         JSONObject jsonObject = JSON.parseObject(plainText);
-        String outTradeNo = jsonObject.getString("out_trade_no");//商户平台订单号
-        String transactionId = jsonObject.getString("transaction_id");//微信支付交易号
+        String outTradeNo = jsonObject.getString("out_trade_no");//鍟嗘埛骞冲彴璁㈠崟鍙?
+        String transactionId = jsonObject.getString("transaction_id");//寰俊鏀粯浜ゆ槗鍙?
 
-        log.info("商户平台订单号：{}", outTradeNo);
-        log.info("微信支付交易号：{}", transactionId);
+        log.info("鍟嗘埛骞冲彴璁㈠崟鍙凤細{}", outTradeNo);
+        log.info("寰俊鏀粯浜ゆ槗鍙凤細{}", transactionId);
 
-        //业务处理，修改订单状态、来单提醒
+        //涓氬姟澶勭悊锛屼慨鏀硅鍗曠姸鎬併€佹潵鍗曟彁閱?
         orderService.paySuccess(outTradeNo);
 
 
 
-        //给微信响应
+        //缁欏井淇″搷搴?
         responseToWeixin(response);
     }
 
     /**
-     * 读取数据
+     * 璇诲彇鏁版嵁
      *
      * @param request
      * @return
@@ -81,7 +81,7 @@ public class PayNotifyController {
     }
 
     /**
-     * 数据解密
+     * 鏁版嵁瑙ｅ瘑
      *
      * @param body
      * @return
@@ -95,7 +95,7 @@ public class PayNotifyController {
         String associatedData = resource.getString("associated_data");
 
         AesUtil aesUtil = new AesUtil(weChatProperties.getApiV3Key().getBytes(StandardCharsets.UTF_8));
-        //密文解密
+        //瀵嗘枃瑙ｅ瘑
         String plainText = aesUtil.decryptToString(associatedData.getBytes(StandardCharsets.UTF_8),
                 nonce.getBytes(StandardCharsets.UTF_8),
                 ciphertext);
@@ -104,7 +104,7 @@ public class PayNotifyController {
     }
 
     /**
-     * 给微信响应
+     * 缁欏井淇″搷搴?
      * @param response
      */
     private void responseToWeixin(HttpServletResponse response) throws Exception{
@@ -117,3 +117,4 @@ public class PayNotifyController {
         response.flushBuffer();
     }
 }
+

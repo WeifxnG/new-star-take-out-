@@ -1,58 +1,58 @@
 package com.sky.websocket;
 
 import org.springframework.stereotype.Component;
-import javax.websocket.OnClose;
-import javax.websocket.OnMessage;
-import javax.websocket.OnOpen;
-import javax.websocket.Session;
-import javax.websocket.server.PathParam;
-import javax.websocket.server.ServerEndpoint;
+import jakarta.websocket.OnClose;
+import jakarta.websocket.OnMessage;
+import jakarta.websocket.OnOpen;
+import jakarta.websocket.Session;
+import jakarta.websocket.server.PathParam;
+import jakarta.websocket.server.ServerEndpoint;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * WebSocket服务
+ * WebSocket鏈嶅姟
  */
 @Component
 @ServerEndpoint("/ws/{sid}")
 public class WebSocketServer {
 
-    //存放会话对象
+    //瀛樻斁浼氳瘽瀵硅薄
     private static Map<String, Session> sessionMap = new HashMap();
 
     /**
-     * 连接建立成功调用的方法
+     * 杩炴帴寤虹珛鎴愬姛璋冪敤鐨勬柟娉?
      */
     @OnOpen
     public void onOpen(Session session, @PathParam("sid") String sid) {
-        System.out.println("客户端：" + sid + "建立连接");
+        System.out.println("瀹㈡埛绔細" + sid + "寤虹珛杩炴帴");
         sessionMap.put(sid, session);
     }
 
     /**
-     * 收到客户端消息后调用的方法
+     * 鏀跺埌瀹㈡埛绔秷鎭悗璋冪敤鐨勬柟娉?
      *
-     * @param message 客户端发送过来的消息
+     * @param message 瀹㈡埛绔彂閫佽繃鏉ョ殑娑堟伅
      */
     @OnMessage
     public void onMessage(String message, @PathParam("sid") String sid) {
-        System.out.println("收到来自客户端：" + sid + "的信息:" + message);
+        System.out.println("鏀跺埌鏉ヨ嚜瀹㈡埛绔細" + sid + "鐨勪俊鎭?" + message);
     }
 
     /**
-     * 连接关闭调用的方法
+     * 杩炴帴鍏抽棴璋冪敤鐨勬柟娉?
      *
      * @param sid
      */
     @OnClose
     public void onClose(@PathParam("sid") String sid) {
-        System.out.println("连接断开:" + sid);
+        System.out.println("杩炴帴鏂紑:" + sid);
         sessionMap.remove(sid);
     }
 
     /**
-     * 群发
+     * 缇ゅ彂
      *
      * @param message
      */
@@ -60,7 +60,7 @@ public class WebSocketServer {
         Collection<Session> sessions = sessionMap.values();
         for (Session session : sessions) {
             try {
-                //服务器向客户端发送消息
+                //鏈嶅姟鍣ㄥ悜瀹㈡埛绔彂閫佹秷鎭?
                 session.getBasicRemote().sendText(message);
             } catch (Exception e) {
                 e.printStackTrace();
@@ -69,3 +69,4 @@ public class WebSocketServer {
     }
 
 }
+

@@ -14,8 +14,8 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.servlet.ServletOutputStream;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletOutputStream;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
@@ -38,32 +38,32 @@ public class ReportServiceImpl implements ReportService {
     private WorkspaceService workspaceService;
 
     /**
-     * 营业额统计
+     * 钀ヤ笟棰濈粺璁?
      * @param begin
      * @param end
      * @return
      */
     @Override
     public TurnoverReportVO getTurnoverStatistics(LocalDate begin, LocalDate end) {
-        //当前集合用于存放从begin到end范围内的每天的日期
+        //褰撳墠闆嗗悎鐢ㄤ簬瀛樻斁浠巄egin鍒癳nd鑼冨洿鍐呯殑姣忓ぉ鐨勬棩鏈?
         List<LocalDate> dateList = new ArrayList<>();
 
         dateList.add(begin);
 
         while (!begin.equals(end)) {
-            //日期计算，计算指定日期的后一天对应的日期
+            //鏃ユ湡璁＄畻锛岃绠楁寚瀹氭棩鏈熺殑鍚庝竴澶╁搴旂殑鏃ユ湡
             begin = begin.plusDays(1);
             dateList.add(begin);
         }
 
         List<Double> turnoverList = new ArrayList<>();
-        //存放每天的营业额
+        //瀛樻斁姣忓ぉ鐨勮惀涓氶
         for (LocalDate date : dateList) {
-            //获取“这一天”具体的时间 0:00  到24:00
+            //鑾峰彇鈥滆繖涓€澶┾€濆叿浣撶殑鏃堕棿 0:00  鍒?4:00
             LocalDateTime beginTime = LocalDateTime.of(date, LocalTime.MIN);
             LocalDateTime endTime = LocalDateTime.of(date, LocalTime.MAX);
 
-            //把搜索条件存到map集合中
+            //鎶婃悳绱㈡潯浠跺瓨鍒癿ap闆嗗悎涓?
             Map map = new HashMap();
             map.put("begin", beginTime);
             map.put("end", endTime);
@@ -72,7 +72,7 @@ public class ReportServiceImpl implements ReportService {
             turnover = turnover == null ? 0.0 : turnover;
             turnoverList.add(turnover);
         }
-        //封装返回结果
+        //灏佽杩斿洖缁撴灉
         return TurnoverReportVO
                 .builder()
                 .dateList(org.apache.commons.lang3.StringUtils.join(dateList, ","))
@@ -82,14 +82,14 @@ public class ReportServiceImpl implements ReportService {
 
 
     /**
-     * 用户统计
+     * 鐢ㄦ埛缁熻
      * @param begin
      * @param end
      * @return
      */
     @Override
     public UserReportVO getUserStatistics(LocalDate begin, LocalDate end) {
-        //存放从begin到end之间的每天对应的日期
+        //瀛樻斁浠巄egin鍒癳nd涔嬮棿鐨勬瘡澶╁搴旂殑鏃ユ湡
         List<LocalDate> dateList = new ArrayList<>();
 
         dateList.add(begin);
@@ -99,9 +99,9 @@ public class ReportServiceImpl implements ReportService {
             dateList.add(begin);
         }
 
-        //存放每天新增用户的数量的集合
+        //瀛樻斁姣忓ぉ鏂板鐢ㄦ埛鐨勬暟閲忕殑闆嗗悎
         List<Integer> newUserList = new ArrayList<>();
-        //存放总用户数量的集合
+        //瀛樻斁鎬荤敤鎴锋暟閲忕殑闆嗗悎
         List<Integer> totalUserList = new ArrayList<>();
 
         for (LocalDate date : dateList) {
@@ -110,19 +110,19 @@ public class ReportServiceImpl implements ReportService {
 
             Map map = new HashMap();
             map.put("end", endTime);
-    //存放每天的总用户数量 select count(id) from user where create_time < ?
+    //瀛樻斁姣忓ぉ鐨勬€荤敤鎴锋暟閲?select count(id) from user where create_time < ?
             Integer totalUser = userMapper.countByMap(map);
 
 
             map.put("begin", beginTime);
-    //存放每天的新增用户数量 select count(id) from user where create_time < ? and create_time > ?
+    //瀛樻斁姣忓ぉ鐨勬柊澧炵敤鎴锋暟閲?select count(id) from user where create_time < ? and create_time > ?
             Integer newUser = userMapper.countByMap(map);
 
             totalUserList.add(totalUser);
             newUserList.add(newUser);
         }
 
-        //封装结果数据
+        //灏佽缁撴灉鏁版嵁
         return UserReportVO
                 .builder()
                 .dateList(StringUtils.join(dateList, ","))
@@ -134,13 +134,13 @@ public class ReportServiceImpl implements ReportService {
 
 
     /**
-     * 统计指定时间区间内的订单数据
+     * 缁熻鎸囧畾鏃堕棿鍖洪棿鍐呯殑璁㈠崟鏁版嵁
      * @param begin
      * @param end
      * @return
      */
     public OrderReportVO getOrderStatistics(LocalDate begin, LocalDate end) {
-        //存放从begin到end之间的每天对应的日期
+        //瀛樻斁浠巄egin鍒癳nd涔嬮棿鐨勬瘡澶╁搴旂殑鏃ユ湡
         List<LocalDate> dateList = new ArrayList<>();
 
         dateList.add(begin);
@@ -150,34 +150,34 @@ public class ReportServiceImpl implements ReportService {
             dateList.add(begin);
         }
 
-        //存放每天的订单总数
+        //瀛樻斁姣忓ぉ鐨勮鍗曟€绘暟
         List<Integer> orderCountList = new ArrayList<>();
-        //存放每天的有效订单数
+        //瀛樻斁姣忓ぉ鐨勬湁鏁堣鍗曟暟
         List<Integer> validOrderCountList = new ArrayList<>();
 
-        //遍历dateList集合，查询每天的有效订单数和订单总数
+        //閬嶅巻dateList闆嗗悎锛屾煡璇㈡瘡澶╃殑鏈夋晥璁㈠崟鏁板拰璁㈠崟鎬绘暟
         for (LocalDate date : dateList) {
-            //查询每天的订单总数 select count(id) from orders where order_time > ? and order_time < ?
+            //鏌ヨ姣忓ぉ鐨勮鍗曟€绘暟 select count(id) from orders where order_time > ? and order_time < ?
             LocalDateTime beginTime = LocalDateTime.of(date, LocalTime.MIN);
             LocalDateTime endTime = LocalDateTime.of(date, LocalTime.MAX);
             Integer orderCount = getOrderCount(beginTime, endTime, null);
 
-            //查询每天的有效订单数 select count(id) from orders where order_time > ? and order_time < ? and status = 5
+            //鏌ヨ姣忓ぉ鐨勬湁鏁堣鍗曟暟 select count(id) from orders where order_time > ? and order_time < ? and status = 5
             Integer validOrderCount = getOrderCount(beginTime, endTime, Orders.COMPLETED);
 
             orderCountList.add(orderCount);
             validOrderCountList.add(validOrderCount);
         }
 
-        //计算时间区间内的订单总数量
+        //璁＄畻鏃堕棿鍖洪棿鍐呯殑璁㈠崟鎬绘暟閲?
         Integer totalOrderCount = orderCountList.stream().reduce(Integer::sum).get();
 
-        //计算时间区间内的有效订单数量
+        //璁＄畻鏃堕棿鍖洪棿鍐呯殑鏈夋晥璁㈠崟鏁伴噺
         Integer validOrderCount = validOrderCountList.stream().reduce(Integer::sum).get();
 
         Double orderCompletionRate = 0.0;
         if(totalOrderCount != 0){
-            //计算订单完成率
+            //璁＄畻璁㈠崟瀹屾垚鐜?
             orderCompletionRate = validOrderCount.doubleValue() / totalOrderCount;
         }
 
@@ -191,8 +191,8 @@ public class ReportServiceImpl implements ReportService {
                 .build();
     }
 
-    /**               此方法为上面方法抽取出的方法
-     * 根据条件统计订单数量
+    /**               姝ゆ柟娉曚负涓婇潰鏂规硶鎶藉彇鍑虹殑鏂规硶
+     * 鏍规嵁鏉′欢缁熻璁㈠崟鏁伴噺
      * @param begin
      * @param end
      * @param status
@@ -212,7 +212,7 @@ public class ReportServiceImpl implements ReportService {
 
 
     /**
-     * 统计指定时间区间内的销量排名前10
+     * 缁熻鎸囧畾鏃堕棿鍖洪棿鍐呯殑閿€閲忔帓鍚嶅墠10
      * @param begin
      * @param end
      * @return
@@ -228,14 +228,14 @@ public class ReportServiceImpl implements ReportService {
 
 
 
-        //字节流
+        //瀛楄妭娴?
         List<String> names = salesTop10.stream().map(GoodsSalesDTO::getName).collect(Collectors.toList());
         String nameList = StringUtils.join(names, ",");
 
         List<Integer> numbers = salesTop10.stream().map(GoodsSalesDTO::getNumber).collect(Collectors.toList());
         String numberList = StringUtils.join(numbers, ",");
 
-        //封装返回结果数据
+        //灏佽杩斿洖缁撴灉鏁版嵁
         return SalesTop10ReportVO
                 .builder()
                 .nameList(nameList)
@@ -244,49 +244,49 @@ public class ReportServiceImpl implements ReportService {
     }
 
     /**
-     * 导出运营数据报表
+     * 瀵煎嚭杩愯惀鏁版嵁鎶ヨ〃
      * @param response
      */
     @Override
     public void exportBusinessData(HttpServletResponse response) {
-        //1. 查询数据库，获取营业数据---查询最近30天的运营数据
+        //1. 鏌ヨ鏁版嵁搴擄紝鑾峰彇钀ヤ笟鏁版嵁---鏌ヨ鏈€杩?0澶╃殑杩愯惀鏁版嵁
         LocalDate dateBegin = LocalDate.now().minusDays(30);
         LocalDate dateEnd = LocalDate.now().minusDays(1);
 
-        //查询概览数据
+        //鏌ヨ姒傝鏁版嵁
         BusinessDataVO businessDataVO = workspaceService.getBusinessData(LocalDateTime.of(dateBegin, LocalTime.MIN), LocalDateTime.of(dateEnd, LocalTime.MAX));
 
-        //2. 通过POI将数据写入到Excel文件中
-        InputStream in = this.getClass().getClassLoader().getResourceAsStream("template/运营数据报表模板.xlsx");
+        //2. 閫氳繃POI灏嗘暟鎹啓鍏ュ埌Excel鏂囦欢涓?
+        InputStream in = this.getClass().getClassLoader().getResourceAsStream("template/杩愯惀鏁版嵁鎶ヨ〃妯℃澘.xlsx");
 
         try {
-            //基于模板文件创建一个新的Excel文件
+            //鍩轰簬妯℃澘鏂囦欢鍒涘缓涓€涓柊鐨凟xcel鏂囦欢
             XSSFWorkbook excel = new XSSFWorkbook(in);
 
-            //获取表格文件的Sheet页
+            //鑾峰彇琛ㄦ牸鏂囦欢鐨凷heet椤?
             XSSFSheet sheet = excel.getSheet("Sheet1");
 
-            //填充数据--时间
-            sheet.getRow(1).getCell(1).setCellValue("时间：" + dateBegin + "至" + dateEnd);
+            //濉厖鏁版嵁--鏃堕棿
+            sheet.getRow(1).getCell(1).setCellValue("时间: " + dateBegin + " 至 " + dateEnd);
 
-            //获得第4行
+            //鑾峰緱绗?琛?
             XSSFRow row = sheet.getRow(3);
             row.getCell(2).setCellValue(businessDataVO.getTurnover());
             row.getCell(4).setCellValue(businessDataVO.getOrderCompletionRate());
             row.getCell(6).setCellValue(businessDataVO.getNewUsers());
 
-            //获得第5行
+            //鑾峰緱绗?琛?
             row = sheet.getRow(4);
             row.getCell(2).setCellValue(businessDataVO.getValidOrderCount());
             row.getCell(4).setCellValue(businessDataVO.getUnitPrice());
 
-            //填充明细数据
+            //濉厖鏄庣粏鏁版嵁
             for (int i = 0; i < 30; i++) {
                 LocalDate date = dateBegin.plusDays(i);
-                //查询某一天的营业数据
+                //鏌ヨ鏌愪竴澶╃殑钀ヤ笟鏁版嵁
                 BusinessDataVO businessData = workspaceService.getBusinessData(LocalDateTime.of(date, LocalTime.MIN), LocalDateTime.of(date, LocalTime.MAX));
 
-                //获得某一行
+                //鑾峰緱鏌愪竴琛?
                 row = sheet.getRow(7 + i);
                 row.getCell(1).setCellValue(date.toString());
                 row.getCell(2).setCellValue(businessData.getTurnover());
@@ -296,11 +296,11 @@ public class ReportServiceImpl implements ReportService {
                 row.getCell(6).setCellValue(businessData.getNewUsers());
             }
 
-            //3. 通过输出流将Excel文件下载到客户端浏览器
+            //3. 閫氳繃杈撳嚭娴佸皢Excel鏂囦欢涓嬭浇鍒板鎴风娴忚鍣?
             ServletOutputStream out = response.getOutputStream();
             excel.write(out);
 
-            //关闭资源
+            //鍏抽棴璧勬簮
             out.close();
             excel.close();
         } catch (IOException e) {
@@ -308,3 +308,4 @@ public class ReportServiceImpl implements ReportService {
         }
     }
 }
+

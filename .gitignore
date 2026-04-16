@@ -4,3 +4,8 @@
 *.class
 *Test.java
 **/test/
+sky-server/src/main/resources/application-dev.yml
+nacos-config/user-service-dev.yaml
+nacos-config/order-service-dev.yaml
+nacos-config/product-service-dev.yaml
+nacos-config/gateway-service-dev.yaml

@@ -1,0 +1,29 @@
+# Stage 2 bootstrap: keep only minimal local config and load runtime config from Nacos.
+server:
+  # Fallback port when Nacos dataId is not loaded yet.
+  port: 8083
+
+spring:
+  application:
+    name: order-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  config:
+    import:
+      # Load service config from Nacos using the standard dataId pattern.
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.yaml?group=${NACOS_GROUP:SKY_GROUP}
+  cloud:
+    nacos:
+      # Shared Nacos endpoint/auth config.
+      server-addr: ${NACOS_ADDR:192.168.100.128:8848}
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD:nacos}
+      discovery:
+        group: ${NACOS_GROUP:SKY_GROUP}
+        namespace: ${NACOS_NAMESPACE:public}
+      config:
+        group: ${NACOS_GROUP:SKY_GROUP}
+        namespace: ${NACOS_NAMESPACE:public}
+        file-extension: yaml
+        import-check:
+          enabled: false
