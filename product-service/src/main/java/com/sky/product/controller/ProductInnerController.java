@@ -2,7 +2,7 @@ package com.sky.product.controller;
 
 import com.sky.common.api.dto.ProductDTO;
 import com.sky.common.api.result.Result;
-import java.math.BigDecimal;
+import com.sky.product.service.ProductCatalogService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,6 +17,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/product/inner")
 public class ProductInnerController {
 
+    private final ProductCatalogService productCatalogService;
+
+    /**
+     * 构造方法注入。
+     *
+     * @param productCatalogService 商品目录服务
+     */
+    public ProductInnerController(ProductCatalogService productCatalogService) {
+        this.productCatalogService = productCatalogService;
+    }
+
     /**
      * 根据商品ID查询商品基础信息。
      *
@@ -25,8 +36,7 @@ public class ProductInnerController {
      */
     @GetMapping("/{id}")
     public Result<ProductDTO> getById(@PathVariable("id") Long id) {
-        BigDecimal dynamicPrice = BigDecimal.valueOf(19.9 + (id % 5));
-        ProductDTO productDTO = new ProductDTO(id, "商品-" + id, dynamicPrice, 100);
+        ProductDTO productDTO = productCatalogService.getById(id);
         return Result.success(productDTO);
     }
 }
