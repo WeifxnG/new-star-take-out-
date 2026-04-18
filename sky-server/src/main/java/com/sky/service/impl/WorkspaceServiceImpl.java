@@ -1,9 +1,11 @@
 package com.sky.service.impl;
 
+import com.sky.common.api.client.OrderFeignClient;
+import com.sky.common.api.dto.OrderMetricsQueryDTO;
+import com.sky.common.api.result.Result;
 import com.sky.constant.StatusConstant;
 import com.sky.entity.Orders;
 import com.sky.mapper.DishMapper;
-import com.sky.mapper.OrderMapper;
 import com.sky.mapper.SetmealMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.WorkspaceService;
@@ -24,7 +26,7 @@ import java.util.Map;
 public class WorkspaceServiceImpl implements WorkspaceService {
 
     @Autowired
-    private OrderMapper orderMapper;
+    private OrderFeignClient orderFeignClient;
     @Autowired
     private UserMapper userMapper;
     @Autowired
@@ -47,20 +49,15 @@ public class WorkspaceServiceImpl implements WorkspaceService {
          * 新增用户：当日新增用户的数量
          */
 
-        Map map = new HashMap();
-        map.put("begin",begin);
-        map.put("end",end);
-
         //查询总订单数
-        Integer totalOrderCount = orderMapper.countByMap(map);
+        Integer totalOrderCount = countOrders(begin, end, null);
 
-        map.put("status", Orders.COMPLETED);
         //营业额
-        Double turnover = orderMapper.sumByMap(map);
+        Double turnover = sumOrders(begin, end, Orders.COMPLETED);
         turnover = turnover == null? 0.0 : turnover;
 
         //有效订单数
-        Integer validOrderCount = orderMapper.countByMap(map);
+        Integer validOrderCount = countOrders(begin, end, Orders.COMPLETED);
 
         Double unitPrice = 0.0;
 
@@ -73,6 +70,9 @@ public class WorkspaceServiceImpl implements WorkspaceService {
         }
 
         //新增用户数
+        Map map = new HashMap();
+        map.put("begin",begin);
+        map.put("end",end);
         Integer newUsers = userMapper.countByMap(map);
 
         return BusinessDataVO.builder()
@@ -91,28 +91,22 @@ public class WorkspaceServiceImpl implements WorkspaceService {
      * @return
      */
     public OrderOverViewVO getOrderOverView() {
-        Map map = new HashMap();
-        map.put("begin", LocalDateTime.now().with(LocalTime.MIN));
-        map.put("status", Orders.TO_BE_CONFIRMED);
+        LocalDateTime beginTime = LocalDateTime.now().with(LocalTime.MIN);
 
         //待接单
-        Integer waitingOrders = orderMapper.countByMap(map);
+        Integer waitingOrders = countOrders(beginTime, null, Orders.TO_BE_CONFIRMED);
 
         //待派送
-        map.put("status", Orders.CONFIRMED);
-        Integer deliveredOrders = orderMapper.countByMap(map);
+        Integer deliveredOrders = countOrders(beginTime, null, Orders.CONFIRMED);
 
         //已完成
-        map.put("status", Orders.COMPLETED);
-        Integer completedOrders = orderMapper.countByMap(map);
+        Integer completedOrders = countOrders(beginTime, null, Orders.COMPLETED);
 
         //已取消
-        map.put("status", Orders.CANCELLED);
-        Integer cancelledOrders = orderMapper.countByMap(map);
+        Integer cancelledOrders = countOrders(beginTime, null, Orders.CANCELLED);
 
         //全部订单
-        map.put("status", null);
-        Integer allOrders = orderMapper.countByMap(map);
+        Integer allOrders = countOrders(beginTime, null, null);
 
         return OrderOverViewVO.builder()
                 .waitingOrders(waitingOrders)
@@ -121,6 +115,56 @@ public class WorkspaceServiceImpl implements WorkspaceService {
                 .cancelledOrders(cancelledOrders)
                 .allOrders(allOrders)
                 .build();
+    }
+
+    /**
+     * 委托 order-service 统计订单数量。
+     *
+     * @param begin 开始时间
+     * @param end 结束时间
+     * @param status 状态
+     * @return 订单数量
+     */
+    private Integer countOrders(LocalDateTime begin, LocalDateTime end, Integer status) {
+        OrderMetricsQueryDTO queryDTO = new OrderMetricsQueryDTO();
+        queryDTO.setBegin(begin);
+        queryDTO.setEnd(end);
+        queryDTO.setStatus(status);
+        Integer count = requireData(orderFeignClient.countByCondition(queryDTO), "统计订单数量");
+        return count == null ? 0 : count;
+    }
+
+    /**
+     * 委托 order-service 汇总订单金额。
+     *
+     * @param begin 开始时间
+     * @param end 结束时间
+     * @param status 状态
+     * @return 营业额
+     */
+    private Double sumOrders(LocalDateTime begin, LocalDateTime end, Integer status) {
+        OrderMetricsQueryDTO queryDTO = new OrderMetricsQueryDTO();
+        queryDTO.setBegin(begin);
+        queryDTO.setEnd(end);
+        queryDTO.setStatus(status);
+        Double amount = requireData(orderFeignClient.sumByCondition(queryDTO), "汇总订单金额");
+        return amount == null ? 0.0 : amount;
+    }
+
+    /**
+     * 统一校验 Feign 返回结果。
+     *
+     * @param result 远程结果
+     * @param action 操作描述
+     * @param <T> 数据类型
+     * @return 结果数据
+     */
+    private <T> T requireData(Result<T> result, String action) {
+        if (result == null || result.getCode() == null || result.getCode() != 1) {
+            String message = result == null ? "远程服务无响应" : result.getMsg();
+            throw new IllegalStateException(action + "失败: " + message);
+        }
+        return result.getData();
     }
 
     /**

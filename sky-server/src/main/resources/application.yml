@@ -1,23 +1,33 @@
-server:
+﻿server:
   port: 8080
 
 spring:
+  application:
+    name: sky-server
   profiles:
-    active: dev
+    # Load local profile file: application-dev.yml
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  config:
+    import:
+      # Load service config from Nacos using the standard dataId pattern.
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.yaml?group=${NACOS_GROUP:SKY_GROUP}
   main:
     allow-circular-references: true
-  datasource:
-    druid:
-      driver-class-name: ${sky.datasource.driver-class-name}
-      url: jdbc:mysql://${sky.datasource.host}:${sky.datasource.port}/${sky.datasource.database}?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
-      username: ${sky.datasource.username}
-      password: ${sky.datasource.password}
-  redis:
-    host: ${sky.redis.host}
-    port: ${sky.redis.port}
-    password: ${sky.redis.password}
-    database: ${sky.redis.database}
-
+  cloud:
+    nacos:
+      # Shared Nacos endpoint/auth config.
+      server-addr: ${NACOS_ADDR:192.168.100.128:8848}
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD:nacos}
+      discovery:
+        group: ${NACOS_GROUP:SKY_GROUP}
+        namespace: ${NACOS_NAMESPACE:public}
+      config:
+        group: ${NACOS_GROUP:SKY_GROUP}
+        namespace: ${NACOS_NAMESPACE:public}
+        file-extension: yaml
+        import-check:
+          enabled: false
 
 mybatis:
   #mapper配置文件
@@ -47,15 +57,3 @@ sky:
     user-secret-key: itheima
     user-ttl: 7200000
     user-token-name: authentication
-  alioss:
-    endpoint: ${sky.alioss.endpoint}
-    access-key-id: ${sky.alioss.access-key-id}
-    access-key-secret: ${sky.alioss.access-key-secret}
-    bucket-name: ${sky.alioss.bucket-name}
-  wechat:
-    appid: ${sky.wechat.appid}
-    secret: ${sky.wechat.secret}
-  shop:
-    address: ${sky.shop.address}
-  baidu:
-    ak: ${sky.baidu.ak}

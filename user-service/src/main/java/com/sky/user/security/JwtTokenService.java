@@ -3,7 +3,6 @@ package com.sky.user.security;
 import com.sky.common.api.vo.UserLoginVO;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
@@ -38,7 +37,7 @@ public class JwtTokenService {
                 .claim("userId", userId)
                 .setIssuedAt(Date.from(now))
                 .setExpiration(Date.from(expireAt))
-                .signWith(Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8)), SignatureAlgorithm.HS256)
+            .signWith(SignatureAlgorithm.HS256, jwtSecret.getBytes(StandardCharsets.UTF_8))
                 .compact();
 
         return new UserLoginVO(token, expireAt.toEpochMilli());

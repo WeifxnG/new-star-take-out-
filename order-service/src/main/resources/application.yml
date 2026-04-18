@@ -1,4 +1,4 @@
-# Stage 2 bootstrap: keep only minimal local config and load runtime config from Nacos.
+﻿# Stage 2 bootstrap: keep only minimal local config and load runtime config from Nacos.
 server:
   # Fallback port when Nacos dataId is not loaded yet.
   port: 8083
@@ -7,7 +7,8 @@ spring:
   application:
     name: order-service
   profiles:
-    active: ${SPRING_PROFILES_ACTIVE:dev}
+    # Load local profile file: application-dev.yml
+    active: dev
   config:
     import:
       # Load service config from Nacos using the standard dataId pattern.
@@ -27,3 +28,9 @@ spring:
         file-extension: yaml
         import-check:
           enabled: false
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.sky.entity
+  configuration:
+    map-underscore-to-camel-case: true

@@ -5,7 +5,6 @@ import com.sky.common.api.constant.HeaderConstants;
 import com.sky.common.api.result.Result;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.slf4j.Logger;
@@ -41,7 +40,9 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
     private static final List<String> WHITE_LIST_PREFIX = List.of(
             "/user/login",
             "/user/register",
+            "/user/user/login",
             "/user/ping",
+            "/notify/paySuccess",
             "/actuator/health",
             "/actuator/info"
     );
@@ -78,9 +79,8 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
 
         String token = authorization.substring(7);
         try {
-            Claims claims = Jwts.parserBuilder()
-                    .setSigningKey(Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8)))
-                    .build()
+            Claims claims = Jwts.parser()
+                    .setSigningKey(jwtSecret.getBytes(StandardCharsets.UTF_8))
                     .parseClaimsJws(token)
                     .getBody();
 

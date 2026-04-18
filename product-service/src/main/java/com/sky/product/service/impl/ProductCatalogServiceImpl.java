@@ -1,8 +1,14 @@
 package com.sky.product.service.impl;
 
 import com.sky.common.api.dto.ProductDTO;
+import com.sky.common.api.dto.ProductDetailDTO;
+import com.sky.constant.StatusConstant;
+import com.sky.entity.Dish;
+import com.sky.entity.Setmeal;
+import com.sky.product.mapper.DishMapper;
+import com.sky.product.mapper.SetmealMapper;
 import com.sky.product.service.ProductCatalogService;
-import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -14,14 +20,19 @@ import org.springframework.stereotype.Service;
 @Service
 public class ProductCatalogServiceImpl implements ProductCatalogService {
 
+    private final DishMapper dishMapper;
+    private final SetmealMapper setmealMapper;
+
     /**
-     * 模拟商品列表。
+     * 构造方法注入。
+     *
+     * @param dishMapper 菜品数据访问接口
+     * @param setmealMapper 套餐数据访问接口
      */
-    private static final List<ProductDTO> MOCK_PRODUCTS = List.of(
-            new ProductDTO(1001L, "宫保鸡丁", BigDecimal.valueOf(20.9), 100),
-            new ProductDTO(1002L, "鱼香肉丝", BigDecimal.valueOf(22.9), 80),
-            new ProductDTO(1003L, "麻婆豆腐", BigDecimal.valueOf(16.9), 120)
-    );
+    public ProductCatalogServiceImpl(DishMapper dishMapper, SetmealMapper setmealMapper) {
+        this.dishMapper = dishMapper;
+        this.setmealMapper = setmealMapper;
+    }
 
     /**
      * 按商品ID查询商品。
@@ -31,10 +42,45 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
      */
     @Override
     public ProductDTO getById(Long id) {
-        return MOCK_PRODUCTS.stream()
-                .filter(product -> product.id() != null && product.id().equals(id))
-                .findFirst()
-                .orElseGet(() -> new ProductDTO(id, "商品-" + id, BigDecimal.valueOf(19.9), 50));
+        ProductDetailDTO dishProduct = getDishById(id);
+        if (dishProduct != null) {
+            return new ProductDTO(dishProduct.id(), dishProduct.name(), dishProduct.price(), null);
+        }
+        ProductDetailDTO setmealProduct = getSetmealById(id);
+        if (setmealProduct == null) {
+            return null;
+        }
+        return new ProductDTO(setmealProduct.id(), setmealProduct.name(), setmealProduct.price(), null);
+    }
+
+    /**
+     * 按菜品 ID 查询商品。
+     *
+     * @param id 菜品 ID
+     * @return 商品信息
+     */
+    @Override
+    public ProductDetailDTO getDishById(Long id) {
+        Dish dish = dishMapper.getById(id);
+        if (dish == null || dish.getStatus() == null || dish.getStatus().equals(StatusConstant.DISABLE)) {
+            return null;
+        }
+        return new ProductDetailDTO(dish.getId(), dish.getName(), dish.getPrice(), dish.getImage());
+    }
+
+    /**
+     * 按套餐 ID 查询商品。
+     *
+     * @param id 套餐 ID
+     * @return 商品信息
+     */
+    @Override
+    public ProductDetailDTO getSetmealById(Long id) {
+        Setmeal setmeal = setmealMapper.getById(id);
+        if (setmeal == null || setmeal.getStatus() == null || setmeal.getStatus().equals(StatusConstant.DISABLE)) {
+            return null;
+        }
+        return new ProductDetailDTO(setmeal.getId(), setmeal.getName(), setmeal.getPrice(), setmeal.getImage());
     }
 
     /**
@@ -44,6 +90,12 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
      */
     @Override
     public List<ProductDTO> listProducts() {
-        return MOCK_PRODUCTS;
+        Dish condition = Dish.builder().status(StatusConstant.ENABLE).build();
+        List<Dish> dishList = dishMapper.list(condition);
+        List<ProductDTO> result = new ArrayList<>();
+        for (Dish dish : dishList) {
+            result.add(new ProductDTO(dish.getId(), dish.getName(), dish.getPrice(), null));
+        }
+        return result;
     }
 }

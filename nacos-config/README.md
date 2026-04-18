@@ -11,6 +11,7 @@
   - `user-service-dev.yaml`
   - `product-service-dev.yaml`
   - `order-service-dev.yaml`
+  - `sky-server-dev.yaml`
 
 ## Governance Convention
 

@@ -1,25 +1,32 @@
 package com.sky.order.controller;
 
-import com.sky.common.api.constant.HeaderConstants;
-import com.sky.common.api.dto.OrderSubmitRequestDTO;
 import com.sky.common.api.result.Result;
-import com.sky.common.api.vo.OrderSubmitVO;
+import com.sky.dto.OrdersPageQueryDTO;
+import com.sky.dto.OrdersPaymentDTO;
+import com.sky.dto.OrdersSubmitDTO;
 import com.sky.order.service.OrderService;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.Valid;
+import com.sky.result.PageResult;
+import com.sky.vo.OrderPaymentVO;
+import com.sky.vo.OrderSubmitVO;
+import com.sky.vo.OrderVO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 订单接口控制器。
- *
- * <p>阶段6/7通过服务层承载 Sentinel 保护与最小下单链路。</p>
+ * 用户端订单接口控制器。
  */
 @RestController
 @RequestMapping("/order")
 public class OrderController {
+
+     private static final Logger log = LoggerFactory.getLogger(OrderController.class);
 
     private final OrderService orderService;
 
@@ -33,16 +40,95 @@ public class OrderController {
     }
 
     /**
-     * 提交订单（简化版）。
+     * 用户下单。
      *
-     * @param requestDTO 下单请求
-     * @param request HTTP 请求
+     * @param ordersSubmitDTO 下单参数
      * @return 下单结果
      */
     @PostMapping("/submit")
-    public Result<OrderSubmitVO> submit(@Valid @RequestBody OrderSubmitRequestDTO requestDTO,
-                                        HttpServletRequest request) {
-        String userId = request.getHeader(HeaderConstants.X_USER_ID);
-        return orderService.submitOrder(requestDTO, userId);
+    public Result<OrderSubmitVO> submit(@RequestBody OrdersSubmitDTO ordersSubmitDTO) {
+        log.info("用户下单，参数为：{}", ordersSubmitDTO);
+        OrderSubmitVO orderSubmitVO = orderService.submitOrder(ordersSubmitDTO);
+        return Result.success(orderSubmitVO);
+    }
+
+    /**
+     * 订单支付。
+     *
+     * @param ordersPaymentDTO 支付参数
+     * @return 支付结果
+     * @throws Exception 支付异常
+     */
+    @PutMapping("/payment")
+    public Result<OrderPaymentVO> payment(@RequestBody OrdersPaymentDTO ordersPaymentDTO) throws Exception {
+        log.info("订单支付：{}", ordersPaymentDTO);
+        OrderPaymentVO orderPaymentVO = orderService.payment(ordersPaymentDTO);
+        log.info("生成预支付交易单：{}", orderPaymentVO);
+        return Result.success(orderPaymentVO);
+    }
+
+    /**
+     * 历史订单查询。
+     *
+     * @param ordersPageQueryDTO 分页参数
+     * @return 分页结果
+     */
+    @GetMapping("/historyOrders")
+    public Result<PageResult> historyOrders(OrdersPageQueryDTO ordersPageQueryDTO) {
+        log.info("历史订单查询：{}", ordersPageQueryDTO);
+        PageResult pageResult = orderService.pageQueryHistoryOrders(ordersPageQueryDTO);
+        return Result.success(pageResult);
+    }
+
+    /**
+     * 查询订单详情。
+     *
+     * @param id 订单 ID
+     * @return 订单详情
+     */
+    @GetMapping("/orderDetail/{id}")
+    public Result<OrderVO> details(@PathVariable Long id) {
+        log.info("查看订单详情，订单id为：{}", id);
+        OrderVO orderVO = orderService.details(id);
+        return Result.success(orderVO);
+    }
+
+    /**
+     * 取消订单。
+     *
+     * @param id 订单 ID
+     * @return 通用结果
+     * @throws Exception 取消异常
+     */
+    @PutMapping("/cancel/{id}")
+    public Result<Void> cancel(@PathVariable("id") Long id) throws Exception {
+        log.info("取消订单，订单id为：{}", id);
+        orderService.userCancelById(id);
+        return Result.success();
+    }
+
+    /**
+     * 再来一单。
+     *
+     * @param id 订单 ID
+     * @return 通用结果
+     */
+    @PostMapping("/repetition/{id}")
+    public Result<Void> repetition(@PathVariable Long id) {
+        log.info("再来一单，订单id为：{}", id);
+        orderService.repetition(id);
+        return Result.success();
+    }
+
+    /**
+     * 客户催单。
+     *
+     * @param id 订单 ID
+     * @return 通用结果
+     */
+    @GetMapping("/reminder/{id}")
+    public Result<Void> reminder(@PathVariable("id") Long id) {
+        orderService.reminder(id);
+        return Result.success();
     }
 }

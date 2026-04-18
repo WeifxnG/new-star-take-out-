@@ -14,6 +14,7 @@
   - `user-service-dev.yaml`
   - `product-service-dev.yaml`
   - `order-service-dev.yaml`
+  - `sky-server-dev.yaml`
 - Use group: `SKY_GROUP`
 - Use namespace: `public` (or your configured namespace id)
 
@@ -27,6 +28,8 @@
   - `mvn -pl user-service spring-boot:run`
 - Start gateway:
   - `mvn -pl gateway-service spring-boot:run`
+- Start sky-server:
+  - `mvn -pl sky-server spring-boot:run`
 
 ## 4) Verify service discovery
 
@@ -35,6 +38,7 @@
   - `user-service`
   - `product-service`
   - `order-service`
+  - `sky-server`
 - Check all instances are healthy.
 
 ## 5) Verify config center

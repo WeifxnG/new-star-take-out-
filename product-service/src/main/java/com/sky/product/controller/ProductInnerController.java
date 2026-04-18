@@ -1,6 +1,7 @@
 package com.sky.product.controller;
 
 import com.sky.common.api.dto.ProductDTO;
+import com.sky.common.api.dto.ProductDetailDTO;
 import com.sky.common.api.result.Result;
 import com.sky.product.service.ProductCatalogService;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,6 +38,30 @@ public class ProductInnerController {
     @GetMapping("/{id}")
     public Result<ProductDTO> getById(@PathVariable("id") Long id) {
         ProductDTO productDTO = productCatalogService.getById(id);
+        return Result.success(productDTO);
+    }
+
+    /**
+     * 根据菜品ID查询商品基础信息。
+     *
+     * @param id 菜品ID
+     * @return 商品信息
+     */
+    @GetMapping("/dish/{id}")
+    public Result<ProductDetailDTO> getDishById(@PathVariable("id") Long id) {
+        ProductDetailDTO productDTO = productCatalogService.getDishById(id);
+        return Result.success(productDTO);
+    }
+
+    /**
+     * 根据套餐ID查询商品基础信息。
+     *
+     * @param id 套餐ID
+     * @return 商品信息
+     */
+    @GetMapping("/setmeal/{id}")
+    public Result<ProductDetailDTO> getSetmealById(@PathVariable("id") Long id) {
+        ProductDetailDTO productDTO = productCatalogService.getSetmealById(id);
         return Result.success(productDTO);
     }
 }

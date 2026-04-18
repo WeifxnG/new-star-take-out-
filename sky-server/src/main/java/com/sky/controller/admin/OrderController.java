@@ -6,7 +6,7 @@ import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersRejectionDTO;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
-import com.sky.service.OrderService;
+import com.sky.service.AdminOrderService;
 import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderVO;
 import io.swagger.annotations.Api;
@@ -21,13 +21,13 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 public class OrderController {
     @Autowired
-    private OrderService orderService;
+    private AdminOrderService adminOrderService;
 
     @GetMapping("/conditionSearch")
     @ApiOperation("订单搜索")
     public Result<PageResult> conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO) {
         log.info("订单搜索：{}", ordersPageQueryDTO);
-        PageResult pageResult = orderService.conditionSearch(ordersPageQueryDTO);
+        PageResult pageResult = adminOrderService.conditionSearch(ordersPageQueryDTO);
         return Result.success(pageResult);
     }
 
@@ -39,7 +39,7 @@ public class OrderController {
     @GetMapping("/statistics")
     @ApiOperation("各个状态的订单数量统计")
     public Result<OrderStatisticsVO> statistics() {
-        OrderStatisticsVO orderStatisticsVO = orderService.statistics();
+        OrderStatisticsVO orderStatisticsVO = adminOrderService.statistics();
         return Result.success(orderStatisticsVO);
     }
 
@@ -53,7 +53,7 @@ public class OrderController {
     @ApiOperation("查询订单详情")
     public Result<OrderVO> details(@PathVariable Long id) {
         log.info("查看订单详情，订单id为：{}", id);
-        OrderVO orderVO = orderService.details(id);
+        OrderVO orderVO = adminOrderService.details(id);
         return Result.success(orderVO);
     }
 
@@ -67,7 +67,7 @@ public class OrderController {
     @ApiOperation("接单")
     public Result confirm(@RequestBody OrdersConfirmDTO ordersConfirmDTO) {
         log.info("接单：{}", ordersConfirmDTO);
-        orderService.confirm(ordersConfirmDTO);
+        adminOrderService.confirm(ordersConfirmDTO);
         return Result.success();
     }
 
@@ -81,7 +81,7 @@ public class OrderController {
     @ApiOperation("拒单")
     public Result rejection(@RequestBody OrdersRejectionDTO ordersRejectionDTO) throws Exception {
         log.info("拒单：{}", ordersRejectionDTO);
-        orderService.rejection(ordersRejectionDTO);
+        adminOrderService.rejection(ordersRejectionDTO);
         return Result.success();
     }
 
@@ -95,7 +95,7 @@ public class OrderController {
     @ApiOperation("取消订单")
     public Result cancel(@RequestBody OrdersCancelDTO ordersCancelDTO) throws Exception {
         log.info("取消订单：{}", ordersCancelDTO);
-        orderService.cancel(ordersCancelDTO);
+        adminOrderService.cancel(ordersCancelDTO);
         return Result.success();
     }
 
@@ -109,7 +109,7 @@ public class OrderController {
     @ApiOperation("派送订单")
     public Result delivery(@PathVariable Long id) {
         log.info("派送订单：{}", id);
-        orderService.delivery(id);
+        adminOrderService.delivery(id);
         return Result.success();
     }
 
@@ -117,7 +117,7 @@ public class OrderController {
     @ApiOperation("完成订单")
     public Result complete(@PathVariable Long id) {
         log.info("完成订单：{}", id);
-        orderService.complete(id);
+        adminOrderService.complete(id);
         return Result.success();
     }
 }

@@ -1,0 +1,6 @@
+# Local development profile for gateway-service.
+# Gateway is a stateless routing service and does not access MySQL/Redis directly.
+logging:
+  level:
+    org.springframework.cloud.gateway: info
+    reactor.netty.http.client: info

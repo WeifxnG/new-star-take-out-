@@ -1,8 +1,10 @@
 package com.sky.service.impl;
 
+import com.sky.common.api.client.OrderFeignClient;
+import com.sky.common.api.dto.OrderMetricsQueryDTO;
+import com.sky.common.api.result.Result;
 import com.sky.dto.GoodsSalesDTO;
 import com.sky.entity.Orders;
-import com.sky.mapper.OrderMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
 import com.sky.service.WorkspaceService;
@@ -31,7 +33,7 @@ import java.util.stream.Collectors;
 public class ReportServiceImpl implements ReportService {
 
     @Autowired
-    private OrderMapper orderMapper;
+    private OrderFeignClient orderFeignClient;
     @Autowired
     private UserMapper userMapper;
     @Autowired
@@ -63,12 +65,8 @@ public class ReportServiceImpl implements ReportService {
             LocalDateTime beginTime = LocalDateTime.of(date, LocalTime.MIN);
             LocalDateTime endTime = LocalDateTime.of(date, LocalTime.MAX);
 
-            //鎶婃悳绱㈡潯浠跺瓨鍒癿ap闆嗗悎涓?
-            Map map = new HashMap();
-            map.put("begin", beginTime);
-            map.put("end", endTime);
-            map.put("status", Orders.COMPLETED);
-            Double turnover = orderMapper.sumByMap(map);
+            //鎶婃悳绱㈡潯浠跺鎵樼粰order-service
+            Double turnover = sumOrders(beginTime, endTime, Orders.COMPLETED);
             turnover = turnover == null ? 0.0 : turnover;
             turnoverList.add(turnover);
         }
@@ -199,12 +197,13 @@ public class ReportServiceImpl implements ReportService {
      * @return
      */
     private Integer getOrderCount(LocalDateTime begin, LocalDateTime end, Integer status){
-        Map map = new HashMap();
-        map.put("begin",begin);
-        map.put("end",end);
-        map.put("status",status);
+        OrderMetricsQueryDTO queryDTO = new OrderMetricsQueryDTO();
+        queryDTO.setBegin(begin);
+        queryDTO.setEnd(end);
+        queryDTO.setStatus(status);
 
-        return orderMapper.countByMap(map);
+        Integer count = requireData(orderFeignClient.countByCondition(queryDTO), "统计订单数量");
+        return count == null ? 0 : count;
     }
 
 
@@ -221,10 +220,13 @@ public class ReportServiceImpl implements ReportService {
         LocalDateTime beginTime = LocalDateTime.of(begin, LocalTime.MIN);
         LocalDateTime endTime = LocalDateTime.of(end, LocalTime.MAX);
 
-        Map map = new HashMap();
-        map.put("begin", beginTime);
-        map.put("end", endTime);
-        List<GoodsSalesDTO> salesTop10 = orderMapper.getSalesTop10(map);
+        OrderMetricsQueryDTO queryDTO = new OrderMetricsQueryDTO();
+        queryDTO.setBegin(beginTime);
+        queryDTO.setEnd(endTime);
+        List<GoodsSalesDTO> salesTop10 = requireData(orderFeignClient.getSalesTop10(queryDTO), "查询销量Top10");
+        if (salesTop10 == null) {
+            salesTop10 = new ArrayList<>();
+        }
 
 
 
@@ -241,6 +243,39 @@ public class ReportServiceImpl implements ReportService {
                 .nameList(nameList)
                 .numberList(numberList)
                 .build();
+    }
+
+    /**
+     * 委托 order-service 汇总订单金额。
+     *
+     * @param begin 开始时间
+     * @param end 结束时间
+     * @param status 订单状态
+     * @return 营业额
+     */
+    private Double sumOrders(LocalDateTime begin, LocalDateTime end, Integer status) {
+        OrderMetricsQueryDTO queryDTO = new OrderMetricsQueryDTO();
+        queryDTO.setBegin(begin);
+        queryDTO.setEnd(end);
+        queryDTO.setStatus(status);
+        Double amount = requireData(orderFeignClient.sumByCondition(queryDTO), "汇总订单金额");
+        return amount == null ? 0.0 : amount;
+    }
+
+    /**
+     * 统一校验 Feign 返回结果。
+     *
+     * @param result 远程结果
+     * @param action 操作说明
+     * @param <T> 数据类型
+     * @return 数据体
+     */
+    private <T> T requireData(Result<T> result, String action) {
+        if (result == null || result.getCode() == null || result.getCode() != 1) {
+            String message = result == null ? "远程服务无响应" : result.getMsg();
+            throw new IllegalStateException(action + "失败: " + message);
+        }
+        return result.getData();
     }
 
     /**

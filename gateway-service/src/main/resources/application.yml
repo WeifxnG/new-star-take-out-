@@ -19,6 +19,34 @@ spring:
     gateway:
       # Stage 3 bare routing: only route forwarding, no auth enforcement here.
       routes:
+        - id: user-order-compat-route
+          uri: lb://order-service
+          predicates:
+            - Path=/api/user/order/**
+          filters:
+            # Keep downstream path as /order/** for migrated order-service user endpoints.
+            - StripPrefix=2
+        - id: user-category-compat-route
+          uri: lb://product-service
+          predicates:
+            - Path=/api/user/category/**
+          filters:
+            # Keep downstream path as /user/category/** for product-service user endpoints.
+            - StripPrefix=1
+        - id: user-dish-compat-route
+          uri: lb://product-service
+          predicates:
+            - Path=/api/user/dish/**
+          filters:
+            # Keep downstream path as /user/dish/** for product-service user endpoints.
+            - StripPrefix=1
+        - id: user-setmeal-compat-route
+          uri: lb://product-service
+          predicates:
+            - Path=/api/user/setmeal/**
+          filters:
+            # Keep downstream path as /user/setmeal/** for product-service user endpoints.
+            - StripPrefix=1
         - id: user-service-route
           uri: lb://user-service
           predicates:
@@ -40,6 +68,10 @@ spring:
           filters:
             # Keep downstream path as /order/** after exposing /api prefix at gateway.
             - StripPrefix=1
+        - id: order-notify-route
+          uri: lb://order-service
+          predicates:
+            - Path=/notify/**
     nacos:
       # Shared Nacos endpoint/auth config.
       server-addr: ${NACOS_ADDR:192.168.100.128:8848}
