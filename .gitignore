@@ -10,14 +10,14 @@ nacos-config/product-service-dev.yml
 nacos-config/gateway-service-dev.yml
 
 # Sensitive application configs containing MySQL/Redis/AliOSS/Wechat/Baidu settings.
-user-service/src/main/resources/application.yml
+
 user-service/src/main/resources/application-dev.yml
 order-service/src/main/resources/application-dev.yml
 product-service/src/main/resources/application-dev.yml
 sky-server/src/main/resources/application-dev.yml
 
 # Build output copies (already covered by **/target/, kept explicit for clarity).
-user-service/target/classes/application.yml
+
 user-service/target/classes/application-dev.yml
 order-service/target/classes/application-dev.yml
 product-service/target/classes/application-dev.yml

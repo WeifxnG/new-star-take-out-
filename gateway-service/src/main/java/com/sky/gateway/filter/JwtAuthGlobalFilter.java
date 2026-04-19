@@ -18,6 +18,7 @@ import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
+import org.springframework.util.StringUtils;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
@@ -28,6 +29,16 @@ import reactor.core.publisher.Mono;
  */
 @Component
 public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
+
+    /**
+     * 历史小程序常用 token 头（兼容老链路）。
+     */
+    private static final String LEGACY_AUTHENTICATION = "authentication";
+
+    /**
+     * 历史小程序常用 token 头（兼容老链路）。
+     */
+    private static final String LEGACY_TOKEN = "token";
 
     /**
      * 过滤器日志。
@@ -41,6 +52,7 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
             "/user/login",
             "/user/register",
             "/user/user/login",
+            "/user/shop/status",
             "/user/ping",
             "/notify/paySuccess",
             "/actuator/health",
@@ -72,12 +84,11 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
             return chain.filter(exchange);
         }
 
-        String authorization = exchange.getRequest().getHeaders().getFirst(HeaderConstants.AUTHORIZATION);
-        if (authorization == null || !authorization.startsWith("Bearer ")) {
+        String token = extractToken(exchange.getRequest());
+        if (!StringUtils.hasText(token)) {
             return unauthorized(exchange, "未登录或令牌格式错误");
         }
 
-        String token = authorization.substring(7);
         try {
             Claims claims = Jwts.parser()
                     .setSigningKey(jwtSecret.getBytes(StandardCharsets.UTF_8))
@@ -118,6 +129,38 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
      */
     private boolean isWhitelisted(String path) {
         return WHITE_LIST_PREFIX.stream().anyMatch(path::startsWith);
+    }
+
+    /**
+     * 从请求头中提取 JWT。
+     *
+     * <p>优先使用标准 Authorization: Bearer xxx，同时兼容历史写法：
+     * Authorization: xxx / authentication: xxx / token: xxx。</p>
+     *
+     * @param request 请求对象
+     * @return 提取出的 token，提取失败返回 null
+     */
+    private String extractToken(ServerHttpRequest request) {
+        String authorization = request.getHeaders().getFirst(HeaderConstants.AUTHORIZATION);
+        if (StringUtils.hasText(authorization)) {
+            if (authorization.startsWith("Bearer ")) {
+                String bearerToken = authorization.substring(7).trim();
+                return StringUtils.hasText(bearerToken) ? bearerToken : null;
+            }
+            return authorization.trim();
+        }
+
+        String legacyAuthentication = request.getHeaders().getFirst(LEGACY_AUTHENTICATION);
+        if (StringUtils.hasText(legacyAuthentication)) {
+            return legacyAuthentication.trim();
+        }
+
+        String legacyToken = request.getHeaders().getFirst(LEGACY_TOKEN);
+        if (StringUtils.hasText(legacyToken)) {
+            return legacyToken.trim();
+        }
+
+        return null;
     }
 
     /**

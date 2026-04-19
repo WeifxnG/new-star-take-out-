@@ -4,6 +4,7 @@ import com.sky.common.api.result.Result;
 import com.sky.constant.StatusConstant;
 import com.sky.entity.Dish;
 import com.sky.product.service.DishService;
+import com.sky.product.support.ImageUrlSanitizer;
 import com.sky.vo.DishVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,16 +26,21 @@ public class DishController {
 
     private final DishService dishService;
     private final RedisTemplate<String, Object> redisTemplate;
+    private final ImageUrlSanitizer imageUrlSanitizer;
 
     /**
      * 构造方法注入。
      *
      * @param dishService 菜品业务接口
      * @param redisTemplate Redis 模板
+     * @param imageUrlSanitizer 图片地址规范化组件
      */
-    public DishController(DishService dishService, RedisTemplate<String, Object> redisTemplate) {
+    public DishController(DishService dishService,
+                          RedisTemplate<String, Object> redisTemplate,
+                          ImageUrlSanitizer imageUrlSanitizer) {
         this.dishService = dishService;
         this.redisTemplate = redisTemplate;
+        this.imageUrlSanitizer = imageUrlSanitizer;
     }
 
     /**
@@ -46,10 +52,13 @@ public class DishController {
     @GetMapping("/list")
     @SuppressWarnings("unchecked")
     public Result<List<DishVO>> list(Long categoryId) {
-        String key = "dish_" + categoryId;
+        String key = "dish_v2_" + categoryId;
 
         List<DishVO> cached = (List<DishVO>) redisTemplate.opsForValue().get(key);
         if (cached != null) {
+            for (DishVO dishVO : cached) {
+                dishVO.setImage(imageUrlSanitizer.sanitize(dishVO.getImage()));
+            }
             log.debug("从 Redis 命中菜品缓存, key={}", key);
             return Result.success(cached);
         }

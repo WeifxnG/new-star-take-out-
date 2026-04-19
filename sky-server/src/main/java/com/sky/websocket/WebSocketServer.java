@@ -12,47 +12,47 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * WebSocket鏈嶅姟
+ * WebSocket服务
  */
 @Component
 @ServerEndpoint("/ws/{sid}")
 public class WebSocketServer {
 
-    //瀛樻斁浼氳瘽瀵硅薄
+    //存放会话对象
     private static Map<String, Session> sessionMap = new HashMap();
 
     /**
-     * 杩炴帴寤虹珛鎴愬姛璋冪敤鐨勬柟娉?
+     * 连接建立成功调用的方法?
      */
     @OnOpen
     public void onOpen(Session session, @PathParam("sid") String sid) {
-        System.out.println("瀹㈡埛绔細" + sid + "寤虹珛杩炴帴");
+        System.out.println("客户端" + sid + "建立连接");
         sessionMap.put(sid, session);
     }
 
     /**
-     * 鏀跺埌瀹㈡埛绔秷鎭悗璋冪敤鐨勬柟娉?
+     * 收到客户端消息后调用的方法?
      *
-     * @param message 瀹㈡埛绔彂閫佽繃鏉ョ殑娑堟伅
+     * @param message 客户端发送过来的消息
      */
     @OnMessage
     public void onMessage(String message, @PathParam("sid") String sid) {
-        System.out.println("鏀跺埌鏉ヨ嚜瀹㈡埛绔細" + sid + "鐨勪俊鎭?" + message);
+        System.out.println("收到自客户端：" + sid + " 的消息：" + message);
     }
 
     /**
-     * 杩炴帴鍏抽棴璋冪敤鐨勬柟娉?
+     * 连接关闭调用的方法?
      *
      * @param sid
      */
     @OnClose
     public void onClose(@PathParam("sid") String sid) {
-        System.out.println("杩炴帴鏂紑:" + sid);
+        System.out.println("连接断开:" + sid);
         sessionMap.remove(sid);
     }
 
     /**
-     * 缇ゅ彂
+     * 向所有客户端发送消息
      *
      * @param message
      */
@@ -60,7 +60,7 @@ public class WebSocketServer {
         Collection<Session> sessions = sessionMap.values();
         for (Session session : sessions) {
             try {
-                //鏈嶅姟鍣ㄥ悜瀹㈡埛绔彂閫佹秷鎭?
+                //服务器向客户端发送消息?
                 session.getBasicRemote().sendText(message);
             } catch (Exception e) {
                 e.printStackTrace();

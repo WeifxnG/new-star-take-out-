@@ -30,6 +30,7 @@ public class WebMvcConfiguration implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(userContextInterceptor)
-                .addPathPatterns("/user/addressBook/**", "/user/shoppingCart/**", "/user/shop/**", "/user/inner/**");
+                .addPathPatterns("/user/addressBook/**", "/user/shoppingCart/**", "/user/shop/**", "/user/inner/**")
+                .excludePathPatterns("/user/shop/status");
     }
 }

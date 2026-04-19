@@ -8,6 +8,7 @@ import com.sky.entity.Setmeal;
 import com.sky.product.mapper.DishMapper;
 import com.sky.product.mapper.SetmealMapper;
 import com.sky.product.service.ProductCatalogService;
+import com.sky.product.support.ImageUrlSanitizer;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -22,16 +23,21 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
 
     private final DishMapper dishMapper;
     private final SetmealMapper setmealMapper;
+    private final ImageUrlSanitizer imageUrlSanitizer;
 
     /**
      * 构造方法注入。
      *
      * @param dishMapper 菜品数据访问接口
      * @param setmealMapper 套餐数据访问接口
+     * @param imageUrlSanitizer 图片地址规范化组件
      */
-    public ProductCatalogServiceImpl(DishMapper dishMapper, SetmealMapper setmealMapper) {
+    public ProductCatalogServiceImpl(DishMapper dishMapper,
+                                     SetmealMapper setmealMapper,
+                                     ImageUrlSanitizer imageUrlSanitizer) {
         this.dishMapper = dishMapper;
         this.setmealMapper = setmealMapper;
+        this.imageUrlSanitizer = imageUrlSanitizer;
     }
 
     /**
@@ -65,7 +71,12 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         if (dish == null || dish.getStatus() == null || dish.getStatus().equals(StatusConstant.DISABLE)) {
             return null;
         }
-        return new ProductDetailDTO(dish.getId(), dish.getName(), dish.getPrice(), dish.getImage());
+        return new ProductDetailDTO(
+                dish.getId(),
+                dish.getName(),
+                dish.getPrice(),
+                imageUrlSanitizer.sanitize(dish.getImage())
+        );
     }
 
     /**
@@ -80,7 +91,12 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         if (setmeal == null || setmeal.getStatus() == null || setmeal.getStatus().equals(StatusConstant.DISABLE)) {
             return null;
         }
-        return new ProductDetailDTO(setmeal.getId(), setmeal.getName(), setmeal.getPrice(), setmeal.getImage());
+        return new ProductDetailDTO(
+                setmeal.getId(),
+                setmeal.getName(),
+                setmeal.getPrice(),
+                imageUrlSanitizer.sanitize(setmeal.getImage())
+        );
     }
 
     /**

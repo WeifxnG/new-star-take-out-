@@ -3,6 +3,7 @@ package com.sky.product.service.impl;
 import com.sky.entity.Setmeal;
 import com.sky.product.mapper.SetmealMapper;
 import com.sky.product.service.SetmealService;
+import com.sky.product.support.ImageUrlSanitizer;
 import com.sky.vo.DishItemVO;
 import org.springframework.stereotype.Service;
 
@@ -15,14 +16,17 @@ import java.util.List;
 public class SetmealServiceImpl implements SetmealService {
 
     private final SetmealMapper setmealMapper;
+    private final ImageUrlSanitizer imageUrlSanitizer;
 
     /**
      * 构造方法注入。
      *
      * @param setmealMapper 套餐数据访问接口
+     * @param imageUrlSanitizer 图片地址规范化组件
      */
-    public SetmealServiceImpl(SetmealMapper setmealMapper) {
+    public SetmealServiceImpl(SetmealMapper setmealMapper, ImageUrlSanitizer imageUrlSanitizer) {
         this.setmealMapper = setmealMapper;
+        this.imageUrlSanitizer = imageUrlSanitizer;
     }
 
     /**
@@ -33,7 +37,11 @@ public class SetmealServiceImpl implements SetmealService {
      */
     @Override
     public List<Setmeal> list(Setmeal setmeal) {
-        return setmealMapper.list(setmeal);
+        List<Setmeal> setmealList = setmealMapper.list(setmeal);
+        for (Setmeal currentSetmeal : setmealList) {
+            currentSetmeal.setImage(imageUrlSanitizer.sanitize(currentSetmeal.getImage()));
+        }
+        return setmealList;
     }
 
     /**
@@ -44,6 +52,10 @@ public class SetmealServiceImpl implements SetmealService {
      */
     @Override
     public List<DishItemVO> getDishItemById(Long id) {
-        return setmealMapper.getDishItemBySetmealId(id);
+        List<DishItemVO> dishItemVOList = setmealMapper.getDishItemBySetmealId(id);
+        for (DishItemVO dishItemVO : dishItemVOList) {
+            dishItemVO.setImage(imageUrlSanitizer.sanitize(dishItemVO.getImage()));
+        }
+        return dishItemVOList;
     }
 }
