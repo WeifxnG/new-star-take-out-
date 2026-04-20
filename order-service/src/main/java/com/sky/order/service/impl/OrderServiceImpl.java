@@ -161,9 +161,14 @@ public class OrderServiceImpl implements OrderService {
         orderMapper.updateStatus(orderStatus, orderPaidStatus, checkOutTime, orderNumber);
         paySuccess(orderNumber);
 
+        Orders paidOrder = orderMapper.getByNumber(orderNumber);
+        if (paidOrder == null) {
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+
         WebSocketPushDTO pushDTO = new WebSocketPushDTO();
         pushDTO.setType(1);
-        pushDTO.setOrderId(Long.parseLong(ordersPaymentDTO.getOrderNumber()));
+        pushDTO.setOrderId(paidOrder.getId());
         pushDTO.setContent("订单号:" + ordersPaymentDTO.getOrderNumber());
         requireSuccess(skyServerNotifyFeignClient.pushWebSocket(pushDTO), "来单消息推送失败");
         return vo;
