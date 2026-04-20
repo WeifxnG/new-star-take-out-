@@ -1,15 +1,15 @@
 package com.sky.common.api.client;
 
+import com.sky.common.api.dto.GoodsSalesDTO;
 import com.sky.common.api.dto.OrderMetricsQueryDTO;
+import com.sky.common.api.dto.OrdersCancelDTO;
+import com.sky.common.api.dto.OrdersConfirmDTO;
+import com.sky.common.api.dto.OrdersPageQueryDTO;
+import com.sky.common.api.dto.OrdersRejectionDTO;
 import com.sky.common.api.result.Result;
-import com.sky.dto.GoodsSalesDTO;
-import com.sky.dto.OrdersCancelDTO;
-import com.sky.dto.OrdersConfirmDTO;
-import com.sky.dto.OrdersPageQueryDTO;
-import com.sky.dto.OrdersRejectionDTO;
+import com.sky.common.api.vo.OrderStatisticsVO;
+import com.sky.common.api.vo.OrderVO;
 import com.sky.result.PageResult;
-import com.sky.vo.OrderStatisticsVO;
-import com.sky.vo.OrderVO;
 import java.util.List;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -47,6 +47,13 @@ spring:
           filters:
             # Keep downstream path as /user/setmeal/** for product-service user endpoints.
             - StripPrefix=1
+        - id: admin-service-route
+          uri: lb://sky-server
+          predicates:
+            - Path=/api/admin/**
+          filters:
+            # Keep downstream path as /admin/** after exposing /api prefix at gateway.
+            - StripPrefix=1
         - id: user-service-route
           uri: lb://user-service
           predicates:
@@ -98,3 +105,5 @@ security:
   jwt:
     # Shared JWT signing secret for stage 5 gateway validation.
     secret: ${SECURITY_JWT_SECRET:sky-take-out-jwt-secret-key-change-me-2026}
+    # Admin token signing secret used by sky-server.
+    admin-secret: ${SECURITY_JWT_ADMIN_SECRET:itcast}

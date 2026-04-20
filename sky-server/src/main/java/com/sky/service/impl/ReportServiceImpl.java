@@ -1,10 +1,9 @@
 package com.sky.service.impl;
 
 import com.sky.common.api.client.OrderFeignClient;
+import com.sky.common.api.dto.GoodsSalesDTO;
 import com.sky.common.api.dto.OrderMetricsQueryDTO;
 import com.sky.common.api.result.Result;
-import com.sky.dto.GoodsSalesDTO;
-import com.sky.entity.Orders;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
 import com.sky.service.WorkspaceService;
@@ -31,6 +30,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class ReportServiceImpl implements ReportService {
+
+    private static final int ORDER_STATUS_COMPLETED = 5;
 
     @Autowired
     private OrderFeignClient orderFeignClient;
@@ -66,7 +67,7 @@ public class ReportServiceImpl implements ReportService {
             LocalDateTime endTime = LocalDateTime.of(date, LocalTime.MAX);
 
             //鎶婃悳绱㈡潯浠跺鎵樼粰order-service
-            Double turnover = sumOrders(beginTime, endTime, Orders.COMPLETED);
+            Double turnover = sumOrders(beginTime, endTime, ORDER_STATUS_COMPLETED);
             turnover = turnover == null ? 0.0 : turnover;
             turnoverList.add(turnover);
         }
@@ -161,7 +162,7 @@ public class ReportServiceImpl implements ReportService {
             Integer orderCount = getOrderCount(beginTime, endTime, null);
 
             //鏌ヨ姣忓ぉ鐨勬湁鏁堣鍗曟暟 select count(id) from orders where order_time > ? and order_time < ? and status = 5
-            Integer validOrderCount = getOrderCount(beginTime, endTime, Orders.COMPLETED);
+            Integer validOrderCount = getOrderCount(beginTime, endTime, ORDER_STATUS_COMPLETED);
 
             orderCountList.add(orderCount);
             validOrderCountList.add(validOrderCount);

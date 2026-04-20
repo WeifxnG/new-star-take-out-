@@ -1,9 +1,11 @@
 package com.sky.dto;
 
+import java.io.Serializable;
 import lombok.Data;
 
-import java.io.Serializable;
-
+/**
+ * 管理端分类新增/修改参数。
+ */
 @Data
 public class CategoryDTO implements Serializable {
 
@@ -18,5 +20,4 @@ public class CategoryDTO implements Serializable {
 
     //排序
     private Integer sort;
-
 }

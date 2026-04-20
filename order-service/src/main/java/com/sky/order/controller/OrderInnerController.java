@@ -1,18 +1,18 @@
 package com.sky.order.controller;
 
+import com.sky.common.api.dto.GoodsSalesDTO;
 import com.sky.common.api.dto.OrderMetricsQueryDTO;
+import com.sky.common.api.dto.OrdersCancelDTO;
+import com.sky.common.api.dto.OrdersConfirmDTO;
+import com.sky.common.api.dto.OrdersPageQueryDTO;
+import com.sky.common.api.dto.OrdersRejectionDTO;
 import com.sky.common.api.dto.WebSocketPushDTO;
 import com.sky.common.api.result.Result;
-import com.sky.dto.GoodsSalesDTO;
-import com.sky.dto.OrdersCancelDTO;
-import com.sky.dto.OrdersConfirmDTO;
-import com.sky.dto.OrdersPageQueryDTO;
-import com.sky.dto.OrdersRejectionDTO;
 import com.sky.order.service.OrderManagementService;
 import com.sky.result.PageResult;
-import com.sky.vo.OrderStatisticsVO;
-import com.sky.vo.OrderVO;
 import java.util.List;
+import java.util.stream.Collectors;
+import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -49,7 +49,9 @@ public class OrderInnerController {
      */
     @PostMapping("/admin/conditionSearch")
     public Result<PageResult> conditionSearch(@RequestBody OrdersPageQueryDTO queryDTO) {
-        return Result.success(orderManagementService.conditionSearch(queryDTO));
+        com.sky.dto.OrdersPageQueryDTO internalQueryDTO = new com.sky.dto.OrdersPageQueryDTO();
+        BeanUtils.copyProperties(queryDTO, internalQueryDTO);
+        return Result.success(orderManagementService.conditionSearch(internalQueryDTO));
     }
 
     /**
@@ -58,8 +60,11 @@ public class OrderInnerController {
      * @return 统计结果
      */
     @GetMapping("/admin/statistics")
-    public Result<OrderStatisticsVO> statistics() {
-        return Result.success(orderManagementService.statistics());
+    public Result<com.sky.common.api.vo.OrderStatisticsVO> statistics() {
+        com.sky.vo.OrderStatisticsVO internalVO = orderManagementService.statistics();
+        com.sky.common.api.vo.OrderStatisticsVO contractVO = new com.sky.common.api.vo.OrderStatisticsVO();
+        BeanUtils.copyProperties(internalVO, contractVO);
+        return Result.success(contractVO);
     }
 
     /**
@@ -69,8 +74,18 @@ public class OrderInnerController {
      * @return 订单详情
      */
     @GetMapping("/admin/details/{id}")
-    public Result<OrderVO> details(@PathVariable("id") Long id) {
-        return Result.success(orderManagementService.details(id));
+    public Result<com.sky.common.api.vo.OrderVO> details(@PathVariable("id") Long id) {
+        com.sky.vo.OrderVO internalVO = orderManagementService.details(id);
+        com.sky.common.api.vo.OrderVO contractVO = new com.sky.common.api.vo.OrderVO();
+        BeanUtils.copyProperties(internalVO, contractVO);
+        if (internalVO.getOrderDetailList() != null) {
+            contractVO.setOrderDetailList(internalVO.getOrderDetailList().stream().map(orderDetail -> {
+                com.sky.common.api.vo.OrderDetailVO detailVO = new com.sky.common.api.vo.OrderDetailVO();
+                BeanUtils.copyProperties(orderDetail, detailVO);
+                return detailVO;
+            }).collect(Collectors.toList()));
+        }
+        return Result.success(contractVO);
     }
 
     /**
@@ -81,7 +96,9 @@ public class OrderInnerController {
      */
     @PutMapping("/admin/confirm")
     public Result<Void> confirm(@RequestBody OrdersConfirmDTO confirmDTO) {
-        orderManagementService.confirm(confirmDTO);
+        com.sky.dto.OrdersConfirmDTO internalConfirmDTO = new com.sky.dto.OrdersConfirmDTO();
+        BeanUtils.copyProperties(confirmDTO, internalConfirmDTO);
+        orderManagementService.confirm(internalConfirmDTO);
         return Result.success();
     }
 
@@ -93,7 +110,9 @@ public class OrderInnerController {
      */
     @PutMapping("/admin/rejection")
     public Result<Void> rejection(@RequestBody OrdersRejectionDTO rejectionDTO) {
-        orderManagementService.rejection(rejectionDTO);
+        com.sky.dto.OrdersRejectionDTO internalRejectionDTO = new com.sky.dto.OrdersRejectionDTO();
+        BeanUtils.copyProperties(rejectionDTO, internalRejectionDTO);
+        orderManagementService.rejection(internalRejectionDTO);
         return Result.success();
     }
 
@@ -105,7 +124,9 @@ public class OrderInnerController {
      */
     @PutMapping("/admin/cancel")
     public Result<Void> cancel(@RequestBody OrdersCancelDTO cancelDTO) {
-        orderManagementService.cancel(cancelDTO);
+        com.sky.dto.OrdersCancelDTO internalCancelDTO = new com.sky.dto.OrdersCancelDTO();
+        BeanUtils.copyProperties(cancelDTO, internalCancelDTO);
+        orderManagementService.cancel(internalCancelDTO);
         return Result.success();
     }
 
@@ -174,7 +195,11 @@ public class OrderInnerController {
      */
     @PostMapping("/metrics/salesTop10")
     public Result<List<GoodsSalesDTO>> salesTop10(@RequestBody OrderMetricsQueryDTO queryDTO) {
-        return Result.success(orderManagementService.getSalesTop10(queryDTO));
+        List<com.sky.dto.GoodsSalesDTO> internalList = orderManagementService.getSalesTop10(queryDTO);
+        List<GoodsSalesDTO> contractList = internalList.stream()
+                .map(sale -> new GoodsSalesDTO(sale.getName(), sale.getNumber()))
+                .collect(Collectors.toList());
+        return Result.success(contractList);
     }
 
     /**

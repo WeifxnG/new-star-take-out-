@@ -31,6 +31,11 @@ import reactor.core.publisher.Mono;
 public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
 
     /**
+     * 管理员令牌中的员工ID声明键。
+     */
+    private static final String ADMIN_EMP_ID_CLAIM = "empId";
+
+    /**
      * 历史小程序常用 token 头（兼容老链路）。
      */
     private static final String LEGACY_AUTHENTICATION = "authentication";
@@ -39,6 +44,15 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
      * 历史小程序常用 token 头（兼容老链路）。
      */
     private static final String LEGACY_TOKEN = "token";
+
+        /**
+         * 仅允许服务间访问的内部接口前缀。
+         */
+        private static final List<String> INTERNAL_BLOCKED_PREFIX = List.of(
+            "/user/inner",
+            "/product/inner",
+            "/order/inner"
+        );
 
     /**
      * 过滤器日志。
@@ -49,6 +63,7 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
      * 阶段5白名单路径。
      */
     private static final List<String> WHITE_LIST_PREFIX = List.of(
+            "/admin/employee/login",
             "/user/login",
             "/user/register",
             "/user/user/login",
@@ -67,6 +82,9 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
     @Value("${security.jwt.secret}")
     private String jwtSecret;
 
+    @Value("${security.jwt.admin-secret:${sky.jwt.admin-secret-key:itcast}}")
+    private String adminJwtSecret;
+
     /**
      * 校验 JWT 并向下游透传用户标识。
      *
@@ -84,16 +102,31 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
             return chain.filter(exchange);
         }
 
+        if (isBlockedInternalPath(normalizedPath)) {
+            return forbidden(exchange, "内部接口禁止外部访问");
+        }
+
         String token = extractToken(exchange.getRequest());
         if (!StringUtils.hasText(token)) {
             return unauthorized(exchange, "未登录或令牌格式错误");
         }
 
+        boolean adminPath = isAdminPath(normalizedPath);
+
         try {
-            Claims claims = Jwts.parser()
-                    .setSigningKey(jwtSecret.getBytes(StandardCharsets.UTF_8))
-                    .parseClaimsJws(token)
-                    .getBody();
+            Claims claims = parseClaims(token, adminPath ? adminJwtSecret : jwtSecret);
+
+            if (adminPath) {
+                Object empIdClaim = claims.get(ADMIN_EMP_ID_CLAIM);
+                if (empIdClaim == null) {
+                    return unauthorized(exchange, "令牌缺少员工标识");
+                }
+
+                ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
+                        .header(LEGACY_TOKEN, token)
+                        .build();
+                return chain.filter(exchange.mutate().request(mutatedRequest).build());
+            }
 
             Object userIdClaim = claims.get("userId");
             if (userIdClaim == null) {
@@ -106,7 +139,7 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
                     .build();
             return chain.filter(exchange.mutate().request(mutatedRequest).build());
         } catch (Exception ex) {
-            log.warn("JWT 校验失败, path={}, message={}", path, ex.getMessage());
+            log.warn("JWT 校验失败, path={}, adminPath={}, message={}", path, adminPath, ex.getMessage());
             return unauthorized(exchange, "令牌无效或已过期");
         }
     }
@@ -129,6 +162,40 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
      */
     private boolean isWhitelisted(String path) {
         return WHITE_LIST_PREFIX.stream().anyMatch(path::startsWith);
+    }
+
+    /**
+     * 判断是否为管理端路径。
+     *
+     * @param path 归一化路径
+     * @return 是否管理端路径
+     */
+    private boolean isAdminPath(String path) {
+        return path.startsWith("/admin/");
+    }
+
+    /**
+     * 判断是否命中外部禁用的内部路径。
+     *
+     * @param path 归一化路径
+     * @return 是否命中
+     */
+    private boolean isBlockedInternalPath(String path) {
+        return INTERNAL_BLOCKED_PREFIX.stream().anyMatch(prefix -> path.equals(prefix) || path.startsWith(prefix + "/"));
+    }
+
+    /**
+     * 解析 JWT 声明。
+     *
+     * @param token JWT 字符串
+     * @param secret 签名秘钥
+     * @return claims
+     */
+    private Claims parseClaims(String token, String secret) {
+        return Jwts.parser()
+                .setSigningKey(secret.getBytes(StandardCharsets.UTF_8))
+                .parseClaimsJws(token)
+                .getBody();
     }
 
     /**
@@ -197,6 +264,25 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
             return exchange.getResponse().writeWith(Mono.just(exchange.getResponse().bufferFactory().wrap(payload)));
         } catch (Exception ex) {
             exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
+            return exchange.getResponse().setComplete();
+        }
+    }
+
+    /**
+     * 构造 403 禁止访问响应。
+     *
+     * @param exchange 请求上下文
+     * @param message 错误信息
+     * @return 响应完成信号
+     */
+    private Mono<Void> forbidden(ServerWebExchange exchange, String message) {
+        try {
+            byte[] payload = objectMapper.writeValueAsBytes(Result.error(message));
+            exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
+            exchange.getResponse().getHeaders().setContentType(MediaType.APPLICATION_JSON);
+            return exchange.getResponse().writeWith(Mono.just(exchange.getResponse().bufferFactory().wrap(payload)));
+        } catch (Exception ex) {
+            exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
             return exchange.getResponse().setComplete();
         }
     }

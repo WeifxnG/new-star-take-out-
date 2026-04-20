@@ -1,15 +1,15 @@
 package com.sky.service.impl;
 
 import com.sky.common.api.client.OrderFeignClient;
+import com.sky.common.api.dto.OrdersCancelDTO;
+import com.sky.common.api.dto.OrdersConfirmDTO;
+import com.sky.common.api.dto.OrdersPageQueryDTO;
+import com.sky.common.api.dto.OrdersRejectionDTO;
 import com.sky.common.api.result.Result;
-import com.sky.dto.OrdersCancelDTO;
-import com.sky.dto.OrdersConfirmDTO;
-import com.sky.dto.OrdersPageQueryDTO;
-import com.sky.dto.OrdersRejectionDTO;
+import com.sky.common.api.vo.OrderStatisticsVO;
+import com.sky.common.api.vo.OrderVO;
 import com.sky.result.PageResult;
 import com.sky.service.AdminOrderService;
-import com.sky.vo.OrderStatisticsVO;
-import com.sky.vo.OrderVO;
 import org.springframework.stereotype.Service;
 
 /**

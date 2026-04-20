@@ -1,12 +1,12 @@
 package com.sky.service;
 
-import com.sky.dto.OrdersCancelDTO;
-import com.sky.dto.OrdersConfirmDTO;
-import com.sky.dto.OrdersPageQueryDTO;
-import com.sky.dto.OrdersRejectionDTO;
+import com.sky.common.api.dto.OrdersCancelDTO;
+import com.sky.common.api.dto.OrdersConfirmDTO;
+import com.sky.common.api.dto.OrdersPageQueryDTO;
+import com.sky.common.api.dto.OrdersRejectionDTO;
+import com.sky.common.api.vo.OrderStatisticsVO;
+import com.sky.common.api.vo.OrderVO;
 import com.sky.result.PageResult;
-import com.sky.vo.OrderStatisticsVO;
-import com.sky.vo.OrderVO;
 
 /**
  * 管理端订单服务（兼容层）。

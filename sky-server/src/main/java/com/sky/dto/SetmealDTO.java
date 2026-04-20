@@ -1,12 +1,15 @@
 package com.sky.dto;
 
 import com.sky.entity.SetmealDish;
-import lombok.Data;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Data;
 
+/**
+ * 管理端套餐新增/修改参数。
+ */
 @Data
 public class SetmealDTO implements Serializable {
 
@@ -32,5 +35,4 @@ public class SetmealDTO implements Serializable {
 
     //套餐菜品关系
     private List<SetmealDish> setmealDishes = new ArrayList<>();
-
 }

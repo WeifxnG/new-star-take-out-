@@ -1,11 +1,13 @@
 package com.sky.dto;
 
+import java.io.Serializable;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serializable;
-
+/**
+ * 管理端分类分页查询参数。
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -20,7 +22,6 @@ public class CategoryPageQueryDTO implements Serializable {
     //分类名称
     private String name;
 
-    //分类类型 1菜品分类  2套餐分类
+    //分类类型 1菜品分类 2套餐分类
     private Integer type;
-
 }

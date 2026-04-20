@@ -1,9 +1,11 @@
 package com.sky.dto;
 
+import java.io.Serializable;
 import lombok.Data;
 
-import java.io.Serializable;
-
+/**
+ * 管理端套餐分页查询参数。
+ */
 @Data
 public class SetmealPageQueryDTO implements Serializable {
 
@@ -18,5 +20,4 @@ public class SetmealPageQueryDTO implements Serializable {
 
     //状态 0表示禁用 1表示启用
     private Integer status;
-
 }

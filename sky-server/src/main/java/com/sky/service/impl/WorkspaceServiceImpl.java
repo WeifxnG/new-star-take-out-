@@ -4,7 +4,6 @@ import com.sky.common.api.client.OrderFeignClient;
 import com.sky.common.api.dto.OrderMetricsQueryDTO;
 import com.sky.common.api.result.Result;
 import com.sky.constant.StatusConstant;
-import com.sky.entity.Orders;
 import com.sky.mapper.DishMapper;
 import com.sky.mapper.SetmealMapper;
 import com.sky.mapper.UserMapper;
@@ -24,6 +23,11 @@ import java.util.Map;
 @Service
 @Slf4j
 public class WorkspaceServiceImpl implements WorkspaceService {
+
+    private static final int ORDER_STATUS_TO_BE_CONFIRMED = 2;
+    private static final int ORDER_STATUS_CONFIRMED = 3;
+    private static final int ORDER_STATUS_COMPLETED = 5;
+    private static final int ORDER_STATUS_CANCELLED = 6;
 
     @Autowired
     private OrderFeignClient orderFeignClient;
@@ -53,11 +57,11 @@ public class WorkspaceServiceImpl implements WorkspaceService {
         Integer totalOrderCount = countOrders(begin, end, null);
 
         //营业额
-        Double turnover = sumOrders(begin, end, Orders.COMPLETED);
+        Double turnover = sumOrders(begin, end, ORDER_STATUS_COMPLETED);
         turnover = turnover == null? 0.0 : turnover;
 
         //有效订单数
-        Integer validOrderCount = countOrders(begin, end, Orders.COMPLETED);
+        Integer validOrderCount = countOrders(begin, end, ORDER_STATUS_COMPLETED);
 
         Double unitPrice = 0.0;
 
@@ -94,16 +98,16 @@ public class WorkspaceServiceImpl implements WorkspaceService {
         LocalDateTime beginTime = LocalDateTime.now().with(LocalTime.MIN);
 
         //待接单
-        Integer waitingOrders = countOrders(beginTime, null, Orders.TO_BE_CONFIRMED);
+        Integer waitingOrders = countOrders(beginTime, null, ORDER_STATUS_TO_BE_CONFIRMED);
 
         //待派送
-        Integer deliveredOrders = countOrders(beginTime, null, Orders.CONFIRMED);
+        Integer deliveredOrders = countOrders(beginTime, null, ORDER_STATUS_CONFIRMED);
 
         //已完成
-        Integer completedOrders = countOrders(beginTime, null, Orders.COMPLETED);
+        Integer completedOrders = countOrders(beginTime, null, ORDER_STATUS_COMPLETED);
 
         //已取消
-        Integer cancelledOrders = countOrders(beginTime, null, Orders.CANCELLED);
+        Integer cancelledOrders = countOrders(beginTime, null, ORDER_STATUS_CANCELLED);
 
         //全部订单
         Integer allOrders = countOrders(beginTime, null, null);
