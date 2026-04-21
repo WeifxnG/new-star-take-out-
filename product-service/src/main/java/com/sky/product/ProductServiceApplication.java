@@ -8,7 +8,7 @@ import org.springframework.cache.annotation.EnableCaching;
  * 商品服务启动入口。
  */
 @SpringBootApplication(scanBasePackages = "com.sky")
-@EnableCaching
+@EnableCaching //开启缓存注解功能
 public class ProductServiceApplication {
 
     /**

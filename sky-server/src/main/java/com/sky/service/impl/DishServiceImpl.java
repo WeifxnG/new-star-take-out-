@@ -76,9 +76,27 @@ public class DishServiceImpl implements DishService{
      * @return
      */
     public PageResult pageQuery(DishPageQueryDTO dishPageQueryDTO) {
+        dishPageQueryDTO = normalizePageQuery(dishPageQueryDTO);
         PageHelper.startPage(dishPageQueryDTO.getPage(), dishPageQueryDTO.getPageSize());
         Page<DishVO> page = dishMapper.pageQuery(dishPageQueryDTO);
         return new PageResult(page.getTotal(), page.getResult());
+    }
+
+    /**
+     * 标准化分页参数，避免前端漏传导致分页异常。
+     *
+     * @param queryDTO 原始分页参数
+     * @return 标准化后的分页参数
+     */
+    private DishPageQueryDTO normalizePageQuery(DishPageQueryDTO queryDTO) {
+        DishPageQueryDTO safeQuery = queryDTO == null ? new DishPageQueryDTO() : queryDTO;
+        if (safeQuery.getPage() <= 0) {
+            safeQuery.setPage(1);
+        }
+        if (safeQuery.getPageSize() <= 0) {
+            safeQuery.setPageSize(10);
+        }
+        return safeQuery;
     }
 
     /**

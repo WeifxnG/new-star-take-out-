@@ -55,7 +55,7 @@ public class ShoppingCartController {
      */
     @GetMapping("/list")
     public Result<List<ShoppingCart>> list() {
-        List<ShoppingCart> list = shoppingCartService.showShoppingCart();
+        List<ShoppingCart> list = shoppingCartService.showShoppingCartForDisplay();
         return Result.success(list);
     }
 

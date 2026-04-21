@@ -26,6 +26,13 @@ public interface ShoppingCartService {
     List<ShoppingCart> showShoppingCart();
 
     /**
+     * 查询当前用户聚合展示用购物车。
+     *
+     * @return 聚合后的购物车列表
+     */
+    List<ShoppingCart> showShoppingCartForDisplay();
+
+    /**
      * 清空当前用户购物车。
      */
     void cleanShoppingCart();

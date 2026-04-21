@@ -58,10 +58,35 @@ public class OrderManagementServiceImpl implements OrderManagementService {
 
     @Override
     public PageResult conditionSearch(OrdersPageQueryDTO queryDTO) {
+        queryDTO = normalizeConditionQuery(queryDTO);
         PageHelper.startPage(queryDTO.getPage(), queryDTO.getPageSize());
         Page<Orders> page = orderMapper.pageQuery(queryDTO);
         List<OrderVO> orderVOList = getOrderVOList(page);
         return new PageResult(page.getTotal(), orderVOList);
+    }
+
+    /**
+     * 标准化订单条件查询参数，确保分页与时间区间有效。
+     *
+     * @param queryDTO 原始参数
+     * @return 标准化后的参数
+     */
+    private OrdersPageQueryDTO normalizeConditionQuery(OrdersPageQueryDTO queryDTO) {
+        OrdersPageQueryDTO safeQuery = queryDTO == null ? new OrdersPageQueryDTO() : queryDTO;
+        if (safeQuery.getPage() <= 0) {
+            safeQuery.setPage(1);
+        }
+        if (safeQuery.getPageSize() <= 0) {
+            safeQuery.setPageSize(10);
+        }
+        if (safeQuery.getBeginTime() != null
+                && safeQuery.getEndTime() != null
+                && safeQuery.getBeginTime().isAfter(safeQuery.getEndTime())) {
+            LocalDateTime beginTime = safeQuery.getBeginTime();
+            safeQuery.setBeginTime(safeQuery.getEndTime());
+            safeQuery.setEndTime(beginTime);
+        }
+        return safeQuery;
     }
 
     @Override

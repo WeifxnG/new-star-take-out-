@@ -42,6 +42,7 @@ public class CategoryController {
      * @return
      */
     @GetMapping("/page")
+    @ApiOperation("分类分页查询")
     public Result<PageResult> page(CategoryPageQueryDTO categoryPageQueryDTO){
         log.info("分页查询：{}",categoryPageQueryDTO);
         PageResult pageResult = categoryService.page(categoryPageQueryDTO);

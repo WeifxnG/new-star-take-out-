@@ -19,11 +19,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.time.LocalDate;
 
 /**
- * 鏁版嵁缁熻鐩稿叧鎺ュ彛
+ * 数据统计相关接口
  */
 @RestController
 @RequestMapping("/admin/report")
-@Api(tags = "鏁版嵁缁熻鐩稿叧鎺ュ彛")
+@Api(tags = "数据统计相关接口")
 @Slf4j
 public class ReportController {
 
@@ -31,7 +31,7 @@ public class ReportController {
     private ReportService reportService;
 
     /**
-     * 钀ヤ笟棰濈粺璁?
+     * 营业额统计
      *
      * @param begin
      * @param end
@@ -42,61 +42,61 @@ public class ReportController {
     public Result<TurnoverReportVO> turnoverStatistics(
             @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate begin,
             @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate end) {
-        log.info("钀ヤ笟棰濇暟鎹粺璁★細{},{}", begin, end);
+        log.info("营业额统计：{},{}", begin, end);
         return Result.success(reportService.getTurnoverStatistics(begin, end));
     }
 
     /**
-     * 鐢ㄦ埛缁熻
+     * 用户统计
      * @param begin
      * @param end
      * @return
      */
     @GetMapping("/userStatistics")
-    @ApiOperation("鐢ㄦ埛缁熻")
+    @ApiOperation("用户统计")
     public Result<UserReportVO> userStatistics(
             @DateTimeFormat(pattern = "yyyy-MM-dd")  LocalDate begin,
             @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate end){
-        log.info("鐢ㄦ埛鏁版嵁缁熻锛歿},{}",begin,end);
+        log.info("用户数据统计：{},{}",begin,end);
         return Result.success(reportService.getUserStatistics(begin,end));
     }
 
     /**
-     * 璁㈠崟缁熻
+     * 订单统计
      * @param begin
      * @param end
      * @return
      */
     @GetMapping("/ordersStatistics")
-    @ApiOperation("璁㈠崟缁熻")
+    @ApiOperation("订单统计")
     public Result<OrderReportVO> ordersStatistics(
             @DateTimeFormat(pattern = "yyyy-MM-dd")  LocalDate begin,
             @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate end){
-        log.info("璁㈠崟鏁版嵁缁熻锛歿},{}",begin,end);
+        log.info("订单数据统计：{},{}",begin,end);
         return Result.success(reportService.getOrderStatistics(begin,end));
     }
 
     /**
-     * 閿€閲忔帓鍚峵op10
+     * 销售排名top10
      * @param begin
      * @param end
      * @return
      */
     @GetMapping("/top10")
-    @ApiOperation("閿€閲忔帓鍚峵op10")
+    @ApiOperation("销售排名top10")
     public Result<SalesTop10ReportVO> top10(
             @DateTimeFormat(pattern = "yyyy-MM-dd")  LocalDate begin,
             @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate end){
-        log.info("閿€閲忔帓鍚峵op10锛歿},{}",begin,end);
+        log.info("销售排名top10：{},{}",begin,end);
         return Result.success(reportService.getSalesTop10(begin,end));
     }
 
     /**
-     * 瀵煎嚭杩愯惀鏁版嵁鎶ヨ〃
+     * 导出经营数据报表
      * @param response
      */
     @GetMapping("/export")
-    @ApiOperation("瀵煎嚭杩愯惀鏁版嵁鎶ヨ〃")
+    @ApiOperation("导出经营数据报表")
     public void export(HttpServletResponse response){
         reportService.exportBusinessData(response);
     }

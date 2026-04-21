@@ -66,9 +66,27 @@ public class SetmealServiceImpl implements SetmealService {
      */
     @Override
     public PageResult pageQuery(SetmealPageQueryDTO setmealPageQueryDTO) {
+        setmealPageQueryDTO = normalizePageQuery(setmealPageQueryDTO);
         PageHelper.startPage(setmealPageQueryDTO.getPage(), setmealPageQueryDTO.getPageSize());
         Page<SetmealVO> page = setmealMapper.pageQuery(setmealPageQueryDTO);
         return new PageResult(page.getTotal(), page.getResult());
+    }
+
+    /**
+     * 标准化分页参数，避免前端漏传导致分页异常。
+     *
+     * @param queryDTO 原始分页参数
+     * @return 标准化后的分页参数
+     */
+    private SetmealPageQueryDTO normalizePageQuery(SetmealPageQueryDTO queryDTO) {
+        SetmealPageQueryDTO safeQuery = queryDTO == null ? new SetmealPageQueryDTO() : queryDTO;
+        if (safeQuery.getPage() <= 0) {
+            safeQuery.setPage(1);
+        }
+        if (safeQuery.getPageSize() <= 0) {
+            safeQuery.setPageSize(10);
+        }
+        return safeQuery;
     }
 
     /**

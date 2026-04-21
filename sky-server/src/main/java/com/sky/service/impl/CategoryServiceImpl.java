@@ -61,12 +61,30 @@ public class CategoryServiceImpl implements CategoryService {
      */
     @Override
     public PageResult page(CategoryPageQueryDTO categoryPageQueryDTO) {
+        categoryPageQueryDTO = normalizePageQuery(categoryPageQueryDTO);
         //用pagehelper插件自动进行分页
         PageHelper.startPage(categoryPageQueryDTO.getPage(), categoryPageQueryDTO.getPageSize());
         Page<Category> page = categoryMapper.pageQuery(categoryPageQueryDTO);
         Long total = page.getTotal();
         List<Category> records = page.getResult();
         return new PageResult(total, records);
+    }
+
+    /**
+     * 标准化分页参数，避免前端漏传导致分页异常。
+     *
+     * @param queryDTO 原始分页参数
+     * @return 标准化后的分页参数
+     */
+    private CategoryPageQueryDTO normalizePageQuery(CategoryPageQueryDTO queryDTO) {
+        CategoryPageQueryDTO safeQuery = queryDTO == null ? new CategoryPageQueryDTO() : queryDTO;
+        if (safeQuery.getPage() <= 0) {
+            safeQuery.setPage(1);
+        }
+        if (safeQuery.getPageSize() <= 0) {
+            safeQuery.setPageSize(10);
+        }
+        return safeQuery;
     }
 
     /**

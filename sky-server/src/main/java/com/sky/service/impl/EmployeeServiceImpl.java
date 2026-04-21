@@ -90,11 +90,29 @@ public class EmployeeServiceImpl implements EmployeeService {
     //分页查询增员工
     @Override
     public PageResult page(EmployeePageQueryDTO employeePageQueryDTO) {
+        employeePageQueryDTO = normalizePageQuery(employeePageQueryDTO);
         PageHelper.startPage(employeePageQueryDTO.getPage(), employeePageQueryDTO.getPageSize());
         Page<Employee> page = employeeMapper.pageQuery(employeePageQueryDTO);
         long total = page.getTotal();
         List<Employee> result = page.getResult();
         return new PageResult(total, result);
+    }
+
+    /**
+     * 标准化分页参数，避免前端漏传导致分页异常。
+     *
+     * @param queryDTO 原始分页参数
+     * @return 标准化后的分页参数
+     */
+    private EmployeePageQueryDTO normalizePageQuery(EmployeePageQueryDTO queryDTO) {
+        EmployeePageQueryDTO safeQuery = queryDTO == null ? new EmployeePageQueryDTO() : queryDTO;
+        if (safeQuery.getPage() <= 0) {
+            safeQuery.setPage(1);
+        }
+        if (safeQuery.getPageSize() <= 0) {
+            safeQuery.setPageSize(10);
+        }
+        return safeQuery;
     }
 
     //启用禁用员工账号
