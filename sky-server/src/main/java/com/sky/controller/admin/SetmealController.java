@@ -10,10 +10,11 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * 套餐管理
@@ -25,6 +26,10 @@ import java.util.List;
 public class SetmealController {
     @Autowired
     private SetmealService setmealService;
+
+    @Autowired
+    private RedisTemplate<String, Object> redisTemplate;
+
     /**
      * 新增套餐
      * @param setmealDTO
@@ -32,10 +37,10 @@ public class SetmealController {
      */
     @PostMapping
     @ApiOperation("新增套餐")
-    @CacheEvict(cacheNames = "setmealCache",key = "#setmealDTO.categoryId")
     public Result save(@RequestBody SetmealDTO setmealDTO){
         log.info("新增套餐：{}", setmealDTO);
         setmealService.saveWithDish(setmealDTO);
+        cleanCache("setmealCacheV2::*", "setmealCache::*");
         return Result.success();
     }
 
@@ -58,10 +63,10 @@ public class SetmealController {
      */
     @DeleteMapping
     @ApiOperation("批量删除套餐")
-    @CacheEvict(cacheNames = "setmealCache",allEntries = true)
     public Result delete(@RequestParam List<Long> ids){
         log.info("批量删除套餐，ids：{}", ids);
         setmealService.deleteBatch(ids);
+        cleanCache("setmealCacheV2::*", "setmealCache::*");
         return Result.success();
     }
 
@@ -87,9 +92,9 @@ public class SetmealController {
      */
     @PutMapping
     @ApiOperation("修改套餐")
-    @CacheEvict(cacheNames = "setmealCache",allEntries = true)
     public Result update(@RequestBody SetmealDTO setmealDTO) {
         setmealService.update(setmealDTO);
+        cleanCache("setmealCacheV2::*", "setmealCache::*");
         return Result.success();
     }
 
@@ -102,9 +107,24 @@ public class SetmealController {
      */
     @PostMapping("/status/{status}")
     @ApiOperation("套餐起售停售")
-    @CacheEvict(cacheNames = "setmealCache",allEntries = true)
     public Result startOrStop(@PathVariable Integer status, Long id) {
         setmealService.startOrStop(status, id);
+        cleanCache("setmealCacheV2::*", "setmealCache::*");
         return Result.success();
+    }
+
+    /**
+     * 按 key 模式删除套餐缓存。
+     *
+     * @param patterns Redis key 模式
+     */
+    private void cleanCache(String... patterns) {
+        for (String pattern : patterns) {
+            Set<String> keys = redisTemplate.keys(pattern);
+            if (keys != null && !keys.isEmpty()) {
+                redisTemplate.delete(keys);
+                log.debug("清理缓存成功，pattern={}, count={}", pattern, keys.size());
+            }
+        }
     }
 }

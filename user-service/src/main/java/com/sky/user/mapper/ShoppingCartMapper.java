@@ -61,4 +61,11 @@ public interface ShoppingCartMapper {
      * @param shoppingCartList 购物车列表
      */
     void insertBatch(List<ShoppingCart> shoppingCartList);
+
+    /**
+     * 根据主键批量删除购物车记录。
+     *
+     * @param ids 购物车主键集合
+     */
+    void deleteByIds(List<Long> ids);
 }

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -148,6 +149,52 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
             shoppingCartList.add(shoppingCart);
         }
         shoppingCartMapper.insertBatch(shoppingCartList);
+    }
+
+    /**
+     * 删除当前用户购物车中的失效商品。
+     *
+     * @param items 失效条目列表
+     */
+    @Override
+    public void removeInvalidItems(List<ShoppingCartItemDTO> items) {
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+
+        Set<Long> invalidDishIds = new HashSet<>();
+        Set<Long> invalidSetmealIds = new HashSet<>();
+        for (ShoppingCartItemDTO item : items) {
+            if (item == null) {
+                continue;
+            }
+            if (item.dishId() != null) {
+                invalidDishIds.add(item.dishId());
+            }
+            if (item.setmealId() != null) {
+                invalidSetmealIds.add(item.setmealId());
+            }
+        }
+
+        if (invalidDishIds.isEmpty() && invalidSetmealIds.isEmpty()) {
+            return;
+        }
+
+        List<ShoppingCart> shoppingCartList = listCurrentUserShoppingCart();
+        List<Long> invalidCartIds = new ArrayList<>();
+        for (ShoppingCart shoppingCart : shoppingCartList) {
+            if (shoppingCart == null || shoppingCart.getId() == null) {
+                continue;
+            }
+            if ((shoppingCart.getDishId() != null && invalidDishIds.contains(shoppingCart.getDishId()))
+                    || (shoppingCart.getSetmealId() != null && invalidSetmealIds.contains(shoppingCart.getSetmealId()))) {
+                invalidCartIds.add(shoppingCart.getId());
+            }
+        }
+
+        if (!invalidCartIds.isEmpty()) {
+            shoppingCartMapper.deleteByIds(invalidCartIds);
+        }
     }
 
     private ProductDetailDTO resolveProduct(ShoppingCartDTO shoppingCartDTO) {

@@ -29,4 +29,12 @@
             </if>
         </where>
     </select>
+
+    <delete id="deleteByIds" parameterType="list">
+        delete from shopping_cart
+        where id in
+        <foreach collection="list" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </delete>
 </mapper>

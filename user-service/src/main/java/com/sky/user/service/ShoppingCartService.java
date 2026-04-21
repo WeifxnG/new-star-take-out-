@@ -50,4 +50,11 @@ public interface ShoppingCartService {
      * @param items 购物车条目列表
      */
     void insertBatch(List<ShoppingCartItemDTO> items);
+
+    /**
+     * 删除当前用户购物车中的失效商品条目。
+     *
+     * @param items 失效购物车条目列表
+     */
+    void removeInvalidItems(List<ShoppingCartItemDTO> items);
 }

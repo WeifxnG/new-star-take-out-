@@ -29,7 +29,7 @@ public class DishController {
     private DishService dishService;
 
     @Autowired
-    private RedisTemplate redisTemplate;
+    private RedisTemplate<String, Object> redisTemplate;
 
     /**
      * 新增菜品
@@ -43,8 +43,8 @@ public class DishController {
         log.info("新增菜品：{}", dishDTO);
         dishService.saveWithFlavor(dishDTO);
 
-        //将所以以dish_开头的缓存数据都删除
-        cleanCache("dish_*");
+        // 删除菜品列表缓存，并兼容清理可能受影响的套餐缓存。
+        cleanCache("dish_*", "setmealCacheV2::*", "setmealCache::*");
 
         return Result.success();
     }
@@ -75,8 +75,8 @@ public class DishController {
         log.info("菜品批量删除：{}", ids);
         dishService.deleteBatch(ids);
 
-        //将所以以dish_开头的缓存数据都删除
-        cleanCache("dish_*");
+        // 删除菜品列表缓存，并兼容清理可能受影响的套餐缓存。
+        cleanCache("dish_*", "setmealCacheV2::*", "setmealCache::*");
 
         return Result.success();
     }
@@ -107,8 +107,8 @@ public class DishController {
         log.info("修改菜品：{}", dishDTO);
         dishService.updateWithFlavor(dishDTO);
 
-        //将所以以dish_开头的缓存数据都删除
-        cleanCache("dish_*");
+        // 删除菜品列表缓存，并兼容清理可能受影响的套餐缓存。
+        cleanCache("dish_*", "setmealCacheV2::*", "setmealCache::*");
 
         return Result.success();
     }
@@ -125,8 +125,8 @@ public class DishController {
     public Result<String> startOrStop(@PathVariable Integer status, Long id) {
         dishService.startOrStop(status, id);
 
-        //将所以以dish_开头的缓存数据都删除
-        cleanCache("dish_*");
+        // 菜品停售可能联动套餐停售，需要同步清理菜品/套餐缓存。
+        cleanCache("dish_*", "setmealCacheV2::*", "setmealCache::*");
 
         return Result.success();
     }
@@ -149,10 +149,15 @@ public class DishController {
 
     /**
      * 自定义一个清理缓存的方法，抽取重复代码
-     * @param pattern
+        * @param patterns Redis key 模式
      */
-    private void cleanCache(String pattern) {
-        Set keys = redisTemplate.keys(pattern);
-        redisTemplate.delete(keys);
+    private void cleanCache(String... patterns) {
+        for (String pattern : patterns) {
+            Set<String> keys = redisTemplate.keys(pattern);
+            if (keys != null && !keys.isEmpty()) {
+                redisTemplate.delete(keys);
+                log.debug("清理缓存成功，pattern={}, count={}", pattern, keys.size());
+            }
+        }
     }
 }

@@ -109,4 +109,16 @@ public class UserInnerController {
         shoppingCartService.insertBatch(items);
         return Result.success();
     }
+
+    /**
+     * 删除当前用户购物车中的失效条目。
+     *
+     * @param items 失效购物车条目列表
+     * @return 通用结果
+     */
+    @PostMapping("/shoppingCart/removeInvalid")
+    public Result<Void> removeInvalid(@RequestBody List<ShoppingCartItemDTO> items) {
+        shoppingCartService.removeInvalidItems(items);
+        return Result.success();
+    }
 }

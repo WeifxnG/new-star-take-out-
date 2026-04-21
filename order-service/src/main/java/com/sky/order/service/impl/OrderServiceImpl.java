@@ -3,10 +3,12 @@ package com.sky.order.service.impl;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.sky.common.api.client.ProductFeignClient;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.sky.common.api.client.SkyServerNotifyFeignClient;
 import com.sky.common.api.client.UserInnerFeignClient;
+import com.sky.common.api.dto.ProductDetailDTO;
 import com.sky.common.api.dto.ShoppingCartItemDTO;
 import com.sky.common.api.dto.UserAddressDTO;
 import com.sky.common.api.dto.WebSocketPushDTO;
@@ -31,6 +33,7 @@ import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +42,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 订单服务实现。
@@ -46,10 +50,15 @@ import java.util.Map;
 @Service
 public class OrderServiceImpl implements OrderService {
 
+    private static final String REMINDER_KEY_PREFIX = "order:reminder:";
+    private static final long REMINDER_COOLDOWN_MINUTES = 1;
+
     private final OrderMapper orderMapper;
     private final OrderDetailMapper orderDetailMapper;
     private final UserInnerFeignClient userInnerFeignClient;
+    private final ProductFeignClient productFeignClient;
     private final SkyServerNotifyFeignClient skyServerNotifyFeignClient;
+    private final StringRedisTemplate stringRedisTemplate;
 
     @Value("${sky.shop.address}")
     private String shopAddress;
@@ -63,16 +72,22 @@ public class OrderServiceImpl implements OrderService {
      * @param orderMapper 订单数据访问接口
      * @param orderDetailMapper 订单明细数据访问接口
      * @param userInnerFeignClient 用户服务内部 Feign 客户端
+     * @param productFeignClient 商品服务内部 Feign 客户端
      * @param skyServerNotifyFeignClient sky-server 内部通知 Feign 客户端
+     * @param stringRedisTemplate Redis 字符串模板
      */
     public OrderServiceImpl(OrderMapper orderMapper,
                             OrderDetailMapper orderDetailMapper,
                             UserInnerFeignClient userInnerFeignClient,
-                            SkyServerNotifyFeignClient skyServerNotifyFeignClient) {
+                            ProductFeignClient productFeignClient,
+                            SkyServerNotifyFeignClient skyServerNotifyFeignClient,
+                            StringRedisTemplate stringRedisTemplate) {
         this.orderMapper = orderMapper;
         this.orderDetailMapper = orderDetailMapper;
         this.userInnerFeignClient = userInnerFeignClient;
+        this.productFeignClient = productFeignClient;
         this.skyServerNotifyFeignClient = skyServerNotifyFeignClient;
+        this.stringRedisTemplate = stringRedisTemplate;
     }
 
     /**
@@ -101,6 +116,7 @@ public class OrderServiceImpl implements OrderService {
         if (shoppingCartList == null || shoppingCartList.isEmpty()) {
             throw new ShoppingCartBusinessException(MessageConstant.SHOPPING_CART_IS_NULL);
         }
+        validateShoppingCartAvailability(shoppingCartList);
 
         Long userId = BaseContext.getCurrentId();
         Orders orders = new Orders();
@@ -300,14 +316,29 @@ public class OrderServiceImpl implements OrderService {
     public void reminder(Long id) {
         Orders ordersDB = orderMapper.getById(id);
         if (ordersDB == null) {
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+        if (!Orders.TO_BE_CONFIRMED.equals(ordersDB.getStatus())) {
             throw new OrderBusinessException(MessageConstant.ORDER_STATUS_ERROR);
+        }
+
+        String reminderKey = REMINDER_KEY_PREFIX + id;
+        Boolean canReminder = stringRedisTemplate.opsForValue()
+                .setIfAbsent(reminderKey, "1", REMINDER_COOLDOWN_MINUTES, TimeUnit.MINUTES);
+        if (!Boolean.TRUE.equals(canReminder)) {
+            throw new OrderBusinessException(MessageConstant.ORDER_REMINDER_TOO_FREQUENT);
         }
 
         WebSocketPushDTO pushDTO = new WebSocketPushDTO();
         pushDTO.setType(2);
         pushDTO.setOrderId(id);
         pushDTO.setContent("订单号：" + ordersDB.getNumber());
-        requireSuccess(skyServerNotifyFeignClient.pushWebSocket(pushDTO), "催单消息推送失败");
+        try {
+            requireSuccess(skyServerNotifyFeignClient.pushWebSocket(pushDTO), "催单消息推送失败");
+        } catch (RuntimeException ex) {
+            stringRedisTemplate.delete(reminderKey);
+            throw ex;
+        }
     }
 
     /**
@@ -320,6 +351,51 @@ public class OrderServiceImpl implements OrderService {
         if (result == null || result.getCode() == null || result.getCode() != 1) {
             throw new OrderBusinessException(defaultMessage);
         }
+    }
+
+    /**
+     * 提交订单前校验购物车中商品是否仍可售。
+     *
+     * <p>若存在下架商品，将自动从购物车移除并中断下单，提示用户返回购物车确认。</p>
+     *
+     * @param shoppingCartList 购物车条目列表
+     */
+    private void validateShoppingCartAvailability(List<ShoppingCartItemDTO> shoppingCartList) {
+        List<ShoppingCartItemDTO> invalidItems = new ArrayList<>();
+        for (ShoppingCartItemDTO cartItem : shoppingCartList) {
+            if (!isCartItemAvailable(cartItem)) {
+                invalidItems.add(cartItem);
+            }
+        }
+
+        if (!invalidItems.isEmpty()) {
+            requireSuccess(userInnerFeignClient.removeInvalidItems(invalidItems), "删除下架商品失败");
+            throw new ShoppingCartBusinessException(MessageConstant.SHOPPING_CART_CONTAINS_UNAVAILABLE_ITEMS);
+        }
+    }
+
+    /**
+     * 校验单个购物车条目是否仍可售。
+     *
+     * @param cartItem 购物车条目
+     * @return true 表示可售
+     */
+    private boolean isCartItemAvailable(ShoppingCartItemDTO cartItem) {
+        if (cartItem == null) {
+            return false;
+        }
+
+        if (cartItem.dishId() != null) {
+            Result<ProductDetailDTO> result = productFeignClient.getDishById(cartItem.dishId());
+            return result != null && Integer.valueOf(1).equals(result.getCode()) && result.getData() != null;
+        }
+
+        if (cartItem.setmealId() != null) {
+            Result<ProductDetailDTO> result = productFeignClient.getSetmealById(cartItem.setmealId());
+            return result != null && Integer.valueOf(1).equals(result.getCode()) && result.getData() != null;
+        }
+
+        return false;
     }
 
     /**

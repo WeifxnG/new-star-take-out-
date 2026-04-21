@@ -51,4 +51,13 @@ public interface UserInnerFeignClient {
      */
     @PostMapping("/user/inner/shoppingCart/repetition")
     Result<Void> repetition(@RequestBody List<ShoppingCartItemDTO> items);
+
+    /**
+     * 删除当前用户购物车中的失效商品条目。
+     *
+     * @param items 失效购物车条目
+     * @return 通用结果
+     */
+    @PostMapping("/user/inner/shoppingCart/removeInvalid")
+    Result<Void> removeInvalidItems(@RequestBody List<ShoppingCartItemDTO> items);
 }
