@@ -6,7 +6,6 @@ JDK 版本： java 17.0.17 2025-10-21 LTS
 构建工具： Maven 3.9.12
 核心框架： Spring Boot 3.2.5 , Spring Cloud 2023.0.1   , Spring Cloud Alibaba 2023.0.1.0。
 中间件： Nacos (2.1.0), Gateway, OpenFeign, Sentinel。
-我的MySQL，Redis，nacos都在虚拟机中用docker拉取镜像运行，地址都是192.168.100.128，端口分别是3306，6379，8848。
 
 
 你的任务准则：

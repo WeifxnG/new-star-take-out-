@@ -4,7 +4,7 @@
 
 ## 1) Start Nacos
 
-- Start standalone Nacos server on `192.168.100.128:8848`.
+- Start standalone Nacos server on `127.0.0.1:8848`.
 - Ensure login account is available (`nacos/nacos` by default).
 
 ## 2) Create dataId configs

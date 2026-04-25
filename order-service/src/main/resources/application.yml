@@ -1,4 +1,4 @@
-﻿# Stage 2 bootstrap: keep only minimal local config and load runtime config from Nacos.
+# Stage 2 bootstrap: keep only minimal local config and load runtime config from Nacos.
 server:
   # Fallback port when Nacos dataId is not loaded yet.
   port: 8083
@@ -16,7 +16,7 @@ spring:
   cloud:
     nacos:
       # Shared Nacos endpoint/auth config.
-      server-addr: ${NACOS_ADDR:192.168.100.128:8848}
+      server-addr: ${NACOS_ADDR:127.0.0.1:8848}
       username: ${NACOS_USERNAME:nacos}
       password: ${NACOS_PASSWORD:nacos}
       discovery:
