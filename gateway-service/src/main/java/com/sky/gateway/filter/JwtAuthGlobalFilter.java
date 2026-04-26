@@ -64,6 +64,7 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
      */
     private static final List<String> WHITE_LIST_PREFIX = List.of(
             "/admin/employee/login",
+            "/ws/",
             "/user/login",
             "/user/register",
             "/user/user/login",

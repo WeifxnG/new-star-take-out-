@@ -12,6 +12,7 @@ import com.sky.dto.EmployeePageQueryDTO;
 import com.sky.entity.Employee;
 import com.sky.exception.AccountLockedException;
 import com.sky.exception.AccountNotFoundException;
+import com.sky.exception.PasswordEditFailedException;
 import com.sky.exception.PasswordErrorException;
 import com.sky.mapper.EmployeeMapper;
 import com.sky.result.PageResult;
@@ -20,6 +21,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -142,5 +144,26 @@ public class EmployeeServiceImpl implements EmployeeService {
       //employee.setUpdateTime(LocalDateTime.now());
       //employee.setUpdateUser(BaseContext.getCurrentId());
         employeeMapper.update(employee);
+    }
+    @Override
+    public void editPassword(Long employeeId, String oldPassword, String newPassword) {
+        if (employeeId == null || !StringUtils.hasText(oldPassword) || !StringUtils.hasText(newPassword)) {
+            throw new PasswordEditFailedException(MessageConstant.PASSWORD_EDIT_FAILED);
+        }
+
+        Employee employee = employeeMapper.getById(employeeId);
+        if (employee == null) {
+            throw new PasswordEditFailedException(MessageConstant.PASSWORD_EDIT_FAILED);
+        }
+
+        String oldPasswordDigest = DigestUtils.md5DigestAsHex(oldPassword.getBytes());
+        if (!oldPasswordDigest.equals(employee.getPassword())) {
+            throw new PasswordErrorException(MessageConstant.PASSWORD_ERROR);
+        }
+
+        Employee updatedEmployee = new Employee();
+        updatedEmployee.setId(employeeId);
+        updatedEmployee.setPassword(DigestUtils.md5DigestAsHex(newPassword.getBytes()));
+        employeeMapper.update(updatedEmployee);
     }
 }

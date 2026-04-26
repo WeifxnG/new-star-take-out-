@@ -8,25 +8,17 @@ import com.sky.result.PageResult;
 
 public interface EmployeeService {
 
-    /**
-     * 员工登录
-     * @param employeeLoginDTO
-     * @return
-     */
     Employee login(EmployeeLoginDTO employeeLoginDTO);
 
-    //新增员工
     void save(EmployeeDTO employeeDTO);
 
-    //分页查询增员工
     PageResult page(EmployeePageQueryDTO employeePageQueryDTO);
 
-    //启用禁用员工账号
     void startOrStop(Integer status, Long id);
 
-    //根据id查询员工信息
     Employee getById(Long id);
 
-    //修改员工信息
     void update(EmployeeDTO employeeDTO);
+
+    void editPassword(Long employeeId, String oldPassword, String newPassword);
 }

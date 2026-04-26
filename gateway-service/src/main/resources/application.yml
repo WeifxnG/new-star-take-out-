@@ -47,6 +47,10 @@ spring:
           filters:
             # Keep downstream path as /user/setmeal/** for product-service user endpoints.
             - StripPrefix=1
+        - id: admin-websocket-route
+          uri: lb:ws://sky-server
+          predicates:
+            - Path=/ws/**
         - id: admin-service-route
           uri: lb://sky-server
           predicates:
