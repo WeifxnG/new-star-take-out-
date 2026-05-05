@@ -9,6 +9,11 @@ nacos-config/order-service-dev.yml
 nacos-config/product-service-dev.yml
 nacos-config/gateway-service-dev.yml
 
+# 忽略前端依赖和缓存
+node_modules/
+.npm-cache/
+dist/
+
 # Sensitive application configs containing MySQL/Redis/AliOSS/Wechat/Baidu settings.
 
 user-service/src/main/resources/application-dev.yml
