@@ -16,7 +16,7 @@
 ## Governance Convention
 
 - group: `SKY_GROUP`
-- namespace: `public` (or env-specific namespace id)
+- namespace: empty string for the default public namespace (or an env-specific namespace id)
 - file-extension: `yaml`
 - one service maps to one primary dataId in this stage
 

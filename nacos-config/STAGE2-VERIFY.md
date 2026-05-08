@@ -16,7 +16,7 @@
   - `order-service-dev.yaml`
   - `sky-server-dev.yaml`
 - Use group: `SKY_GROUP`
-- Use namespace: `public` (or your configured namespace id)
+- Use an empty namespace for the default public namespace (or your configured namespace id)
 
 ## 3) Start services
 

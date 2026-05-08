@@ -1,5 +1,7 @@
 package com.sky.controller.admin;
 
+import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.sky.result.Result;
 import com.sky.service.WorkspaceService;
 import com.sky.vo.BusinessDataVO;
@@ -10,6 +12,8 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -34,14 +38,27 @@ public class WorkSpaceController {
      */
     @GetMapping("/businessData")
     @ApiOperation("工作台今日数据查询")
-    public Result<BusinessDataVO> businessData(){
+    @SentinelResource(value = "admin-workspace-business-data", blockHandler = "businessDataBlockHandler")
+    public ResponseEntity<Result<BusinessDataVO>> businessData(){
         //获得当天的开始时间
         LocalDateTime begin = LocalDateTime.now().with(LocalTime.MIN);
         //获得当天的结束时间
         LocalDateTime end = LocalDateTime.now().with(LocalTime.MAX);
 
         BusinessDataVO businessDataVO = workspaceService.getBusinessData(begin, end);
-        return Result.success(businessDataVO);
+        return ResponseEntity.ok(Result.success(businessDataVO));
+    }
+
+    /**
+     * 工作台今日数据接口限流兜底。
+     *
+     * @param ex Sentinel 阻断异常
+     * @return 限流响应
+     */
+    public ResponseEntity<Result<BusinessDataVO>> businessDataBlockHandler(BlockException ex) {
+        log.warn("工作台今日数据接口被 Sentinel 限流: {}", ex.getClass().getSimpleName());
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(Result.error("工作台查询过于频繁，请稍后再试"));
     }
 
     /**

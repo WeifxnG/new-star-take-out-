@@ -4,5 +4,6 @@
   "java.configuration.updateBuildConfiguration": "automatic",
   "java.project.sourcePaths": [
     "frontend"
-  ]
+  ],
+  "java.debug.settings.onBuildFailureProceed": true
 }

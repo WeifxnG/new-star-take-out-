@@ -16,6 +16,34 @@ spring:
       # Load service config from Nacos using the standard dataId pattern.
       - optional:nacos:${spring.application.name}-${spring.profiles.active}.yaml?group=${NACOS_GROUP:SKY_GROUP}
   cloud:
+    sentinel:
+      transport:
+        dashboard: ${SENTINEL_DASHBOARD:127.0.0.1:8090}
+        port: ${SENTINEL_GATEWAY_TRANSPORT_PORT:${SENTINEL_TRANSPORT_PORT:8719}}
+      eager: true
+      datasource:
+        gateway-flow-rules:
+          nacos:
+            server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+            username: ${NACOS_USERNAME:nacos}
+            password: ${NACOS_PASSWORD:nacos}
+            namespace: ${NACOS_NAMESPACE:}
+
+            group-id: ${NACOS_GROUP:SKY_GROUP}
+            data-id: gateway-service-gateway-flow-rules
+            data-type: json
+            rule-type: gw-flow
+        gateway-api-group-rules:
+          nacos:
+            server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+            username: ${NACOS_USERNAME:nacos}
+            password: ${NACOS_PASSWORD:nacos}
+            namespace: ${NACOS_NAMESPACE:}
+
+            group-id: ${NACOS_GROUP:SKY_GROUP}
+            data-id: gateway-service-gateway-api-group-rules
+            data-type: json
+            rule-type: gw-api-group
     gateway:
       # Stage 3 bare routing: only route forwarding, no auth enforcement here.
       routes:
@@ -90,10 +118,10 @@ spring:
       password: ${NACOS_PASSWORD:nacos}
       discovery:
         group: ${NACOS_GROUP:SKY_GROUP}
-        namespace: ${NACOS_NAMESPACE:public}
+        namespace: ${NACOS_NAMESPACE:}
       config:
         group: ${NACOS_GROUP:SKY_GROUP}
-        namespace: ${NACOS_NAMESPACE:public}
+        namespace: ${NACOS_NAMESPACE:}
         file-extension: yaml
         import-check:
           enabled: false
@@ -103,7 +131,7 @@ management:
     web:
       # Expose health/info for stage 3 observability.
       exposure:
-        include: health,info
+        include: health,info,sentinel
 
 security:
   jwt:

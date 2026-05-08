@@ -1,5 +1,7 @@
 package com.sky.order.controller;
 
+import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.sky.common.api.result.Result;
 import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersPaymentDTO;
@@ -11,6 +13,8 @@ import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -46,10 +50,24 @@ public class OrderController {
      * @return 下单结果
      */
     @PostMapping("/submit")
-    public Result<OrderSubmitVO> submit(@RequestBody OrdersSubmitDTO ordersSubmitDTO) {
+    @SentinelResource(value = "order-submit", blockHandler = "submitBlockHandler")
+    public ResponseEntity<Result<OrderSubmitVO>> submit(@RequestBody OrdersSubmitDTO ordersSubmitDTO) {
         log.info("用户下单，参数为：{}", ordersSubmitDTO);
         OrderSubmitVO orderSubmitVO = orderService.submitOrder(ordersSubmitDTO);
-        return Result.success(orderSubmitVO);
+        return ResponseEntity.ok(Result.success(orderSubmitVO));
+    }
+
+    /**
+     * 用户下单接口限流兜底。
+     *
+     * @param ordersSubmitDTO 下单参数
+     * @param ex Sentinel 阻断异常
+     * @return 限流响应
+     */
+    public ResponseEntity<Result<OrderSubmitVO>> submitBlockHandler(OrdersSubmitDTO ordersSubmitDTO, BlockException ex) {
+        log.warn("用户下单接口被 Sentinel 限流: {}", ex.getClass().getSimpleName());
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(Result.error("下单请求过于频繁，请稍后再试"));
     }
 
     /**

@@ -6,6 +6,7 @@ import com.sky.common.api.dto.OrdersCancelDTO;
 import com.sky.common.api.dto.OrdersConfirmDTO;
 import com.sky.common.api.dto.OrdersPageQueryDTO;
 import com.sky.common.api.dto.OrdersRejectionDTO;
+import com.sky.common.api.fallback.OrderFeignClientFallbackFactory;
 import com.sky.common.api.result.Result;
 import com.sky.common.api.vo.OrderStatisticsVO;
 import com.sky.common.api.vo.OrderVO;
@@ -25,7 +26,8 @@ import org.springframework.web.bind.annotation.RequestBody;
  */
 @FeignClient(
         name = "order-service",
-    contextId = "orderFeignClient"
+        contextId = "orderFeignClient",
+        fallbackFactory = OrderFeignClientFallbackFactory.class
 )
 public interface OrderFeignClient {
 

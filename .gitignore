@@ -2,8 +2,6 @@
 .idea
 *.iml
 *.class
-*Test.java
-**/test/
 nacos-config/user-service-dev.yml
 nacos-config/order-service-dev.yml
 nacos-config/product-service-dev.yml

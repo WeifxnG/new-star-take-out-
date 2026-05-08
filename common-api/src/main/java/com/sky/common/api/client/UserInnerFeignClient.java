@@ -2,6 +2,7 @@ package com.sky.common.api.client;
 
 import com.sky.common.api.dto.ShoppingCartItemDTO;
 import com.sky.common.api.dto.UserAddressDTO;
+import com.sky.common.api.fallback.UserInnerFeignClientFallbackFactory;
 import com.sky.common.api.result.Result;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,7 +16,11 @@ import java.util.List;
 /**
  * 用户服务内部调用客户端。
  */
-@FeignClient(name = "user-service", contextId = "userInnerFeignClient")
+@FeignClient(
+        name = "user-service",
+        contextId = "userInnerFeignClient",
+        fallbackFactory = UserInnerFeignClientFallbackFactory.class
+)
 public interface UserInnerFeignClient {
 
     /**

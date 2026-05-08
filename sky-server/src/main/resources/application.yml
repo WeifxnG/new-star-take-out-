@@ -14,6 +14,32 @@ spring:
   main:
     allow-circular-references: true
   cloud:
+    sentinel:
+      transport:
+        dashboard: ${SENTINEL_DASHBOARD:127.0.0.1:8090}
+        port: ${SENTINEL_SKY_SERVER_TRANSPORT_PORT:${SENTINEL_TRANSPORT_PORT:8723}}
+      eager: true
+      datasource:
+        flow-rules:
+          nacos:
+            server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+            username: ${NACOS_USERNAME:nacos}
+            password: ${NACOS_PASSWORD:nacos}
+            namespace: ${NACOS_NAMESPACE:}
+            group-id: ${NACOS_GROUP:SKY_GROUP}
+            data-id: sky-server-flow-rules
+            data-type: json
+            rule-type: flow
+        degrade-rules:
+          nacos:
+            server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+            username: ${NACOS_USERNAME:nacos}
+            password: ${NACOS_PASSWORD:nacos}
+            namespace: ${NACOS_NAMESPACE:}
+            group-id: ${NACOS_GROUP:SKY_GROUP}
+            data-id: sky-server-degrade-rules
+            data-type: json
+            rule-type: degrade
     nacos:
       # Shared Nacos endpoint/auth config.
       server-addr: ${NACOS_ADDR:127.0.0.1:8848}
@@ -21,10 +47,10 @@ spring:
       password: ${NACOS_PASSWORD:nacos}
       discovery:
         group: ${NACOS_GROUP:SKY_GROUP}
-        namespace: ${NACOS_NAMESPACE:public}
+        namespace: ${NACOS_NAMESPACE:}
       config:
         group: ${NACOS_GROUP:SKY_GROUP}
-        namespace: ${NACOS_NAMESPACE:public}
+        namespace: ${NACOS_NAMESPACE:}
         file-extension: yaml
         import-check:
           enabled: false
@@ -57,3 +83,9 @@ sky:
     user-secret-key: itheima
     user-ttl: 7200000
     user-token-name: authentication
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,sentinel

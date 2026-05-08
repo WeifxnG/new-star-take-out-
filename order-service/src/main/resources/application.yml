@@ -14,6 +14,32 @@ spring:
       # Load service config from Nacos using the standard dataId pattern.
       - optional:nacos:${spring.application.name}-${spring.profiles.active}.yaml?group=${NACOS_GROUP:SKY_GROUP}
   cloud:
+    sentinel:
+      transport:
+        dashboard: ${SENTINEL_DASHBOARD:127.0.0.1:8090}
+        port: ${SENTINEL_ORDER_TRANSPORT_PORT:${SENTINEL_TRANSPORT_PORT:8722}}
+      eager: true
+      datasource:
+        flow-rules:
+          nacos:
+            server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+            username: ${NACOS_USERNAME:nacos}
+            password: ${NACOS_PASSWORD:nacos}
+            namespace: ${NACOS_NAMESPACE:}
+            group-id: ${NACOS_GROUP:SKY_GROUP}
+            data-id: order-service-flow-rules
+            data-type: json
+            rule-type: flow
+        degrade-rules:
+          nacos:
+            server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+            username: ${NACOS_USERNAME:nacos}
+            password: ${NACOS_PASSWORD:nacos}
+            namespace: ${NACOS_NAMESPACE:}
+            group-id: ${NACOS_GROUP:SKY_GROUP}
+            data-id: order-service-degrade-rules
+            data-type: json
+            rule-type: degrade
     nacos:
       # Shared Nacos endpoint/auth config.
       server-addr: ${NACOS_ADDR:127.0.0.1:8848}
@@ -21,10 +47,10 @@ spring:
       password: ${NACOS_PASSWORD:nacos}
       discovery:
         group: ${NACOS_GROUP:SKY_GROUP}
-        namespace: ${NACOS_NAMESPACE:public}
+        namespace: ${NACOS_NAMESPACE:}
       config:
         group: ${NACOS_GROUP:SKY_GROUP}
-        namespace: ${NACOS_NAMESPACE:public}
+        namespace: ${NACOS_NAMESPACE:}
         file-extension: yaml
         import-check:
           enabled: false
@@ -34,3 +60,9 @@ mybatis:
   type-aliases-package: com.sky.entity
   configuration:
     map-underscore-to-camel-case: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,sentinel

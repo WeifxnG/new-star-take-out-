@@ -1,6 +1,7 @@
 package com.sky.common.api.client;
 
 import com.sky.common.api.dto.WebSocketPushDTO;
+import com.sky.common.api.fallback.SkyServerNotifyFeignClientFallbackFactory;
 import com.sky.common.api.result.Result;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,7 +14,8 @@ import org.springframework.web.bind.annotation.RequestBody;
  */
 @FeignClient(
         name = "sky-server",
-    contextId = "skyServerNotifyFeignClient"
+        contextId = "skyServerNotifyFeignClient",
+        fallbackFactory = SkyServerNotifyFeignClientFallbackFactory.class
 )
 public interface SkyServerNotifyFeignClient {
 

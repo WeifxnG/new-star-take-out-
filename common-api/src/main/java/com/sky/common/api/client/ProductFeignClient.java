@@ -2,6 +2,7 @@ package com.sky.common.api.client;
 
 import com.sky.common.api.dto.ProductDTO;
 import com.sky.common.api.dto.ProductDetailDTO;
+import com.sky.common.api.fallback.ProductFeignClientFallbackFactory;
 import com.sky.common.api.result.Result;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,7 +11,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 /**
  * 商品服务 Feign 客户端。
  */
-@FeignClient(name = "product-service", path = "/product/inner")
+@FeignClient(
+        name = "product-service",
+        path = "/product/inner",
+        fallbackFactory = ProductFeignClientFallbackFactory.class
+)
 public interface ProductFeignClient {
 
     /**
