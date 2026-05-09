@@ -2,37 +2,105 @@
 
 #### 介绍
 新星餐饮 (Nova Catering) 是一款基于 Spring Cloud Alibaba 深度定制的高性能微服务外卖平台。本项目以经典的“苍穹外卖”业务为原型，通过微服务架构重构与企业级流量治理，解决了原单体项目在应对高并发场景时的性能瓶颈。
+
 ![输入图片说明](https://foruda.gitee.com/images/1778320479753556908/805229e7_16616076.png "屏幕截图 2026-05-09 175400.png")
 
-#### 软件架构
-软件架构说明
+
+# 技术栈
+
+### 后端技术
+- Java 17
+- Spring Boot 3.2.5
+- Spring Cloud 2023.0.1
+- Spring Cloud Alibaba 2023.0.1.0
+- Nacos
+- Spring Cloud Gateway
+- OpenFeign
+- Sentinel
+- MySQL
+- Redis
+- MyBatis
+- PageHelper
+- JWT
+- WebSocket
+### 前端技术
+- Vue 2
+- TypeScript
+- Element UI
+- Vue Router
+- Vuex
+- Axios
+- ECharts
 
 
-#### 安装教程
+## 项目结构
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+```text
+New-star take-out/
 
-#### 使用说明
+├── sky-server 管理端核心后端服务，提供员工、菜品、套餐、订单、报表、店铺与 WebSocket 推送能力
+|
+├── gateway-service API 网关服务，负责统一路由转发，并接入 Sentinel 网关限流与 JWT 校验
+|
+├── user-service 用户服务，提供用户登录、地址簿、购物车、店铺状态等 C 端接口及内部接口
+|
+├── product-service 商品服务，提供分类、菜品、套餐查询，以及商品内部查询和缓存能力
+|
+├── order-service 订单服务，负责下单、支付、历史订单、催单、后台订单处理与支付回调
+|
+├── common-api 微服务间公共 API 模块，定义 Feign 客户端、DTO/VO 与统一返回结构
+|
+├── sky-common 公共基础模块，提供常量、异常、JWT、OSS、微信支付、属性类等通用能力
+|
+├── frontend
+│   └── project-sky-admin-vue-ts 管理端前端项目，包含页面、路由、状态管理、图表和 WebSocket 客户端
+|
+└── nacos-config Nacos 配置模板目录，存放各服务 dev 环境配置 Data ID 示例
+```
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
 
-#### 参与贡献
+##  **项目完整链路** 
+![输入图片说明](https://foruda.gitee.com/images/1778336347150469737/e65734ee_16616076.png "屏幕截图")
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+### 整体改造思路
+原始外卖系统通常会把管理端、用户端、订单、商品、支付都放在一个后端里。这个项目现在的结构更像是从单体向微服务演进：先把 C 端高流量、高变化、高隔离价值的模块拆出来，再通过网关和 Feign 把链路串起来。考虑效率和成本，拆分依据主要有几类：
+
+* C 端流量明显高于管理端，用户浏览菜品、套餐、购物车、下单、催单等请求会集中出现在用餐高峰。
+
+* 网关统一入口后，可以集中处理路由、JWT、限流、跨服务转发，避免每个服务重复处理入口逻辑。
+
+* 商品查询是典型读多写少场景，适合单独扩容和缓存，项目里 product-service 已经有 @Cacheable。
+
+* 订单是强业务流程模块，涉及下单、支付、状态流转、后台接单、催单、通知，失败影响面更大，适合独立治理。
+
+* 用户、地址、购物车是 C 端链路的基础数据，访问频率高，也需要和订单链路解耦。
+
+* 管理端操作频率较低，但业务面广，暂时保留在 sky-server 能降低一次性拆分成本。
 
 
-#### 特技
+### 各个服务设计的细节
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+1.  **product-service**  的设计重点是读性能和数据稳定性。用户端浏览菜单时，请求量会远高于后台维护商品。把用户端商品查询放进 product-service 后，可以单独加缓存、限流和扩容。后台商品维护仍在 sky-server，这说明当前项目是渐进式拆分，不是一次性完全按商品域重构。
+
+2. **user-service**  的设计重点是用户上下文。订单服务下单时不应该直接查用户库或购物车表，而是通过用户服务提供的内部接口拿地址、购物车数据。这样订单服务依赖的是“用户服务能力”，不是用户服务的数据表结构。
+
+3.  **order-service**  的设计重点是流程闭环。它需要调用用户服务拿地址和购物车，调用商品服务校验商品信息，调用 sky-server 推送后台 WebSocket 通知。订单服务成为 C 端交易链路的编排者，但不直接拥有用户和商品数据。
+
+4.  **gateway-service**  的设计重点是入口治理。它把 /user/**、/order/**、商品相关路径等统一转发到对应服务，并集中处理 Sentinel 和 JWT。后续如果某个服务扩容或迁移，只要调整网关和注册中心，调用端不需要改。
+5.  每个服务都设计了 **innerController** ，原因有几方面：
+1.避免服务间调用复用前端接口，前端接口经常受页面需求影响，内部接口应该更稳定；
+2.避免暴露内部能力给外部用户，例如订单统计、内部商品详情、WebSocket 推送不应该直接开放给客户端； 
+3.方便后续做鉴权隔离，例如网关只暴露外部路径，/inner 或 /internal 只允许内网或服务账号访问。
+
+
+
+### 部分功能相比原项目的优化（持续优化中）
+
+1.  购物车中多个商品有部分下架时，用户下单时应该提醒用户并返回购物车界面删除购物车内下架商品
+
+![输入图片说明](https://foruda.gitee.com/images/1778330463867228492/e569eefe_16616076.png "屏幕截图")
+
+2.  用户催单一次后，再次催单有时间限制
+
+![输入图片说明](https://foruda.gitee.com/images/1778330955265625951/949cccd9_16616076.png "屏幕截图")
+
