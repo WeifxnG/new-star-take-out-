@@ -104,3 +104,45 @@ New-star take-out/
 
 ![输入图片说明](https://foruda.gitee.com/images/1778330955265625951/949cccd9_16616076.png "屏幕截图")
 
+
+# jmeter压测
+
+
+# 项目启动指南
+
+（本项目组件都在本地安装，建议docker一键拉取镜像）  
+
+### 后端服务启动
+
+
+
+| 顺序 | 组件                 | 端口   | 说明                                               |
+|----|--------------------|------|--------------------------------------------------|
+| 1  | MySQL              | 3306 | 确保联系数据库且有原来的表                                    |
+| 2  | Redis              | 6379 |                                                  |
+| 3  | Nacos              | 8848 | 默认账号 nacos/nacos，控制台 http://localhost:8848/nacos |
+| 4  | Sentinel Dashboard | 8090 | 控制台 http://localhost:8090                        |
+| 5  | order-service      | 8083 | 订单服务                                             |
+| 6  | product-service    | 8082 | 商品服务                                             |
+| 7  | user-service       | 8081 | 用户服务                                             |
+| 8  | sky-server         | 8080 | 管理端主服务                                           |
+| 9  | gateway-service    | 88   | 网关服务                                             |
+
+注意：1.因为不使用nacos内置的数据库，而是MySQL数据库，所以要提前创建好名为 nacos的数据库并创建12张表，具体建表语句见这个大佬的帖子：https://juejin.cn/post/7460537786577879094
+
+![输入图片说明](.github/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-05-10%20002913.png)
+
+2.Sentinel控制台要改原端口号，否则原端口8080会冲突（在Sentinel-Dashboard的文件夹下进入cmd窗口输入： java -Dserver.port=8090 -jar sentinel-dashboard-1.8.7.jar ）
+
+### 前端服务启动
+
+cd frontend\project-sky-admin-vue-ts
+
+npm run serve
+
+注意：原项目是把前端部署在nginx中一键启动的，所以可以把frontend\project-sky-admin-vue-ts\dist中的文件覆盖原nginx-1.20.2\html\sky下的文件
+
+# 此项目中B,C端所有路径
+
+![输入图片说明](.github/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-05-10%20004207.png)
+
