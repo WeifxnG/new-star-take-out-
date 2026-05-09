@@ -105,7 +105,22 @@ New-star take-out/
 ![输入图片说明](https://foruda.gitee.com/images/1778330955265625951/949cccd9_16616076.png "屏幕截图")
 
 
+
+# Nacos配置持久化sentinel规则
+
+![输入图片说明](.github/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-05-09%20235339.png)
+
+### nacos-config Nacos中配置各个服务的流控规则和熔断规则（图中举例gateway-service）
+
+![输入图片说明](.github/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-05-10%20000856.png)
+
+
 # jmeter压测
+
+
+
+
+
 
 
 # 项目启动指南
