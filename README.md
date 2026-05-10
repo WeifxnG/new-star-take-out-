@@ -117,7 +117,78 @@ New-star take-out/
 
 # jmeter压测
 
+## 1.网关限流测试（order-submit接口，QPS阈值设为10）
 
+测试目标：验证系统入口层是否能拦截瞬时高并发请求，保护后端服务。
+
+![输入图片说明](.github/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-05-10%20164050.png)
+
+结果：阈值内请求正常返回 200
+超过阈值请求返回 429
+后端服务没有被全部打满
+
+
+
+注意：请求的地址，消息体和请求头携带信息如下图
+
+![输入图片说明](.github/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-05-10%20170625.png)
+
+
+### 2.下游服务限流测试（order-submit接口，不走网关，直接打到order-service）
+测试目标：验证即使绕过网关或内部调用过载，服务自身也具备保护能力。
+
+![输入图片说明](.github/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-05-10%20170821.png)
+
+预期结果：超过服务级 QPS 阈值后触发 blockHandler，服务返回统一限流响应
+
+
+
+注意：请求的地址，消息体和请求头携带信息如下图
+![输入图片说明](.github/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-05-10%20171242.png)
+
+
+
+## 3.单服务熔断测试（用户下单慢调用熔断测试）
+
+测试目标：验证订单提交接口在响应变慢时，Sentinel 能触发慢调用比例熔断，避免慢请求堆积。
+
+（以下代码是手动设置订单服务慢调用）
+
+```
+/**
+     * 用户下单。
+     *
+     * @param ordersSubmitDTO 下单参数
+     * @return 下单结果
+     */
+    @PostMapping("/submit")
+    @SentinelResource(value = "order-submit", blockHandler = "submitBlockHandler")
+    public ResponseEntity<Result<OrderSubmitVO>> submit(@RequestBody OrdersSubmitDTO ordersSubmitDTO) {
+        log.info("用户下单，参数为：{}", ordersSubmitDTO);
+        // 模拟慢调用
+    try {
+        Thread.sleep(500);
+    } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+    }
+        OrderSubmitVO orderSubmitVO = orderService.submitOrder(ordersSubmitDTO);
+        return ResponseEntity.ok(Result.success(orderSubmitVO));
+    }
+```
+
+
+![输入图片说明](.github/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-05-10%20161114.png)
+
+
+预期结果：前几个请求进入真实业务逻辑，
+RT 超过 200ms，
+达到最小请求数和慢调用比例后触发熔断，
+后续请求直接进入 blockHandler / fallback，
+熔断窗口内不再执行真实业务
+
+
+
+## 4.全链路测试
 
 
 
@@ -160,4 +231,3 @@ npm run serve
 # 此项目中B,C端所有路径
 
 ![输入图片说明](.github/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-05-10%20004207.png)
-
