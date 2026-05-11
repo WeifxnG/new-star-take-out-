@@ -1,5 +1,7 @@
 package com.sky.product.controller.user;
 
+import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.sky.common.api.result.Result;
 import com.sky.entity.Category;
 import com.sky.product.service.CategoryService;
@@ -34,8 +36,13 @@ public class CategoryController {
      * @return 分类列表
      */
     @GetMapping("/list")
+    @SentinelResource(value = "product-category-list", blockHandler = "categoryListBlockHandler")
     public Result<List<Category>> list(Integer type) {
         List<Category> list = categoryService.list(type);
         return Result.success(list);
+    }
+
+    public Result<List<Category>> categoryListBlockHandler(Integer type, BlockException ex) {
+        return Result.error("商品分类接口被限流");
     }
 }

@@ -100,6 +100,12 @@ spring:
           filters:
             # Keep downstream path as /product/** after exposing /api prefix at gateway.
             - StripPrefix=1
+        - id: product-service-route
+          uri: lb://product-service
+          predicates:
+          - Path=/api/user/category/**
+          filters:
+            - StripPrefix=1  
         - id: order-service-route
           uri: lb://order-service
           predicates:
