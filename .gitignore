@@ -30,3 +30,4 @@ nacos-config/sky-server-dev.yaml
 nacos-config/product-service-dev.yaml
 nacos-config/order-service-dev.yaml
 nacos-config/gateway-service-dev.yaml
+sky-server/src/main/resources/application-dev.yml 
